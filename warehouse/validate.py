@@ -19,10 +19,12 @@ import duckdb
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "ingest"))
+from retention import RETENTION_DAYS  # noqa: E402  (one definition of the 30-day rule)
+
 DB_PATH = ROOT / "data" / "warehouse.duckdb"
 REPORT_PATH = ROOT / "data" / "validation_report.md"
 
-RETENTION_DAYS = 30        # YouTube API policy III.E.4: max storage for public API data
 MAX_ROWCOUNT_CHANGE = 0.20 # warn if tracked videos change by more than 20% day over day
 
 
@@ -87,10 +89,11 @@ def checks(con, today):
     yield (f"Row count change <= {MAX_ROWCOUNT_CHANGE:.0%} day over day", "PASS" if not jumps else "WARN",
            f"{len(counts)} day(s) checked" if not jumps else "; ".join(f"{d}: {p} -> {n}" for d, p, n in jumps))
 
-    # 9. Policy: nothing older than 30 days may be stored (YouTube API policy III.E.4).
+    # 9. Policy: nothing may be stored for 30 days or more (YouTube API policy III.E.4).
+    #    A day dated D must be gone on D + 30 (same rule as ingest/retention.py).
     oldest = one(con, "SELECT MIN(snapshot_date) FROM stg_videos")
-    too_old = (today - oldest).days > RETENTION_DAYS
-    yield (f"No data older than {RETENTION_DAYS} days (API policy)", "FAIL" if too_old else "PASS",
+    too_old = (today - oldest).days >= RETENTION_DAYS
+    yield (f"No data {RETENTION_DAYS}+ days old (API policy)", "FAIL" if too_old else "PASS",
            f"oldest snapshot {oldest} ({(today - oldest).days} days old)")
 
     # 10. Shorts heuristic coverage: how many videos fell back to the weaker rule
@@ -107,6 +110,15 @@ def checks(con, today):
             WHERE c.table_name = t.table_name AND c.column_name = 'channel_id')""").fetchall()
     yield ("Every mart is at channel grain (API policy)", "PASS" if not bad else "FAIL",
            "ok" if not bad else ", ".join(b[0] for b in bad))
+
+    # 12. "Untracked older catalog" views (channel total gain minus tracked videos) should
+    #     not be negative. YouTube updates channel and video totals on different schedules,
+    #     so single days can be off; a WARN tells the dashboard reader to look at a few days.
+    neg = con.execute("""
+        SELECT brand || ' ' || snapshot_date FROM mart_channel_views_split
+        WHERE segment = 'Untracked older catalog' AND views_gained < 0 ORDER BY snapshot_date""").fetchall()
+    yield ("Untracked catalog views not negative", "PASS" if not neg else "WARN",
+           "ok" if not neg else f"{len(neg)} channel-day(s), e.g. " + "; ".join(n[0] for n in neg[:3]))
 
 
 def run(con, today=None):

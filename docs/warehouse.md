@@ -20,20 +20,22 @@ flowchart LR
         F --> M[04 marts<br/>mart_*]
     end
     B --> ST
-    M --> V[validate.py<br/>12 checks]
-    M --> T[Tableau<br/>Phase 4 exports]
+    M --> V[validate.py<br/>13 checks]
+    V -->|only if all pass| E[export.py<br/>exports/*.csv]
+    E --> T[Tableau Public<br/>5-page dashboard]
 ```
 
 ## How to run
 
 ```bash
 source .venv/bin/activate
-python warehouse/build.py --pull     # download cloud snapshots, rebuild, validate
-python warehouse/build.py            # rebuild from what's already in data/raw/
+python warehouse/build.py --pull     # download cloud snapshots, rebuild, validate, export
+python warehouse/build.py            # same, from what's already in data/raw/
 python warehouse/validate.py         # re-run checks on the existing warehouse
+python warehouse/export.py           # re-write exports/ from the existing warehouse
 ```
 
-`build.py` exits with code 1 if any check FAILS, so it can gate later steps (exports, CI).
+`build.py` first deletes raw days that reached the 30-day limit (`ingest/retention.py`; downloaded snapshots need this too, since only the cloud job ran it before). It exits with code 1 if any check FAILS, and in that case `exports/` is **not** updated, so Tableau never gets data that failed validation.
 
 To explore the data, open a SQL shell: `duckdb data/warehouse.duckdb` (needs the DuckDB CLI), or use Python:
 ```python
@@ -50,6 +52,7 @@ con.sql("SELECT * FROM mart_video_first_n_days WHERE brand = 'Marvel Entertainme
 | **Dimensions** (`02_dims.sql`) | Descriptive attributes, one row per entity | Taken from the latest snapshot (titles can change). Classification rules (Shorts, content type, title features) live here, so they're defined once. |
 | **Facts** (`03_facts.sql`) | Daily measurements | The API only gives lifetime totals, so daily activity = `LAG()` difference between consecutive snapshots. Gaps are labeled, not hidden. |
 | **Marts** (`04_marts.sql`) | Small tables shaped for each dashboard page | Pre-aggregated, so Tableau reads hundreds of rows instead of scanning the fact table. Each metric is defined once in SQL. |
+| **Exports** (`export.py`) | CSVs of the marts, `dim_channel`, `dim_date` and the `meta_*` tables | Facts and `dim_video` aren't exported: the marts carry what the dashboard needs, and less API data leaves the warehouse. Old CSVs are deleted before each export. |
 
 **Star schema:** `fact_video_daily` → `dim_video` → `dim_channel`, and `fact_*` → `dim_date` on `snapshot_date = date_key`. The marts are denormalized (brand and title copied in) so each dashboard sheet needs a single table.
 
@@ -59,7 +62,7 @@ con.sql("SELECT * FROM mart_video_first_n_days WHERE brand = 'Marvel Entertainme
 
 ## Validation checks
 
-Run after every build. FAIL stops the build (exit code 1); WARN is printed for review. The test suite was checked by planting bad data in a copy of the warehouse: duplicates, a missing channel, a 58-day-old snapshot, stale data, negative deltas and a cross-channel mart were all caught.
+Run after every build (13 checks). FAIL stops the build (exit code 1); WARN is printed for review. The test suite was checked by planting bad data in a copy of the warehouse: duplicates, a missing channel, a 58-day-old snapshot, stale data, negative deltas and a cross-channel mart were all caught.
 
 | # | Check | Level | Why |
 |---|---|---|---|
@@ -72,9 +75,10 @@ Run after every build. FAIL stops the build (exit code 1); WARN is printed for r
 | 7 | Latest snapshot ≤ 1 day old | FAIL | The daily job may have stopped |
 | 8 | No missing snapshot days | WARN | Gaps make *_gained cover several days (labeled via days_since_prev_snapshot) |
 | 9 | Row count change ≤ 20% day over day | WARN | Sudden jumps usually mean a broken run |
-| 10 | No data older than 30 days | FAIL | YouTube API policy III.E.4 |
+| 10 | No data 30+ days old (a day dated D must be gone on D + 30) | FAIL | YouTube API policy III.E.4 |
 | 11 | Shorts heuristic uses player shape for ≥ 99% of videos | WARN | Monitors fallback to the weaker rule |
 | 12 | Every mart has channel_id | FAIL | API policy: no cross-channel totals |
+| 13 | "Untracked older catalog" views not negative | WARN | Channel and video totals update at different times; tells the reader to look across days |
 
 ## Known limitations
 

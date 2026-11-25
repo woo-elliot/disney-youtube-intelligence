@@ -10,9 +10,9 @@
 --     rankings. Rankings exist only WITHIN one channel.
 --   * Only raw counts, increases and simple averages/medians of them. No ratios
 --     (e.g. no engagement rate) and no scores.
---   * sum_views and n_videos are included next to averages, so Tableau can
---     re-aggregate correctly (SUM(sum_views) / SUM(n_videos)). Medians cannot be
---     re-aggregated: use them only at the grain they were built at.
+--   * sum_views/n_videos and sum_views_day_7/n_with_day_7 are included next to the
+--     averages, so Tableau can re-aggregate correctly (SUM(sum_views) / SUM(n_videos)).
+--     Medians cannot be re-aggregated: use them only at the grain they were built at.
 --
 -- "Comparable set" used by the format/title/timing marts:
 --   videos published 7-365 days before the latest snapshot. Lifetime views depend
@@ -144,6 +144,7 @@ SELECT
     AVG(v.latest_views)              AS avg_views,
     MEDIAN(v.latest_views)           AS median_views,
     COUNT(v.views_day_7)             AS n_with_day_7,
+    CAST(SUM(v.views_day_7) AS BIGINT) AS sum_views_day_7,
     AVG(v.views_day_7)               AS avg_views_day_7,
     AVG(v.duration_sec)              AS avg_duration_sec
 FROM comparable_videos v
@@ -177,6 +178,7 @@ SELECT
     AVG(l.latest_views)      AS avg_views,
     MEDIAN(l.latest_views)   AS median_views,
     COUNT(l.views_day_7)     AS n_with_day_7,
+    CAST(SUM(l.views_day_7) AS BIGINT) AS sum_views_day_7,
     AVG(l.views_day_7)       AS avg_views_day_7
 FROM long l
 JOIN dim_channel c USING (channel_id)
@@ -202,7 +204,107 @@ SELECT
     AVG(v.latest_views)      AS avg_views,
     MEDIAN(v.latest_views)   AS median_views,
     COUNT(v.views_day_7)     AS n_with_day_7,
+    CAST(SUM(v.views_day_7) AS BIGINT) AS sum_views_day_7,
     AVG(v.views_day_7)       AS avg_views_day_7
 FROM comparable_videos v
 JOIN dim_channel c USING (channel_id)
 GROUP BY ALL;
+
+
+-- ---------------------------------------------------------------------------
+-- mart_video_movers: which videos are gaining views right now (grain: video_id)
+-- ---------------------------------------------------------------------------
+-- Powers the "What's moving now" page. One row per video in the latest snapshot.
+-- Window sums use views_gained, so a missed day is still counted once (its gain is
+-- folded into the next row); days_covered_7d says how many days the sum really spans.
+-- avg_daily_views_7d is a simple average of daily increases, which the API policy
+-- guide lists as acceptable ("average daily views"). Ranks are WITHIN one channel.
+CREATE OR REPLACE TABLE mart_video_movers AS
+WITH ls AS (SELECT MAX(snapshot_date) AS d FROM fact_video_daily),
+w AS (
+    SELECT
+        f.video_id,
+        MAX(f.views)                    FILTER (WHERE f.snapshot_date = ls.d)          AS latest_views,
+        MAX(f.days_since_publish)       FILTER (WHERE f.snapshot_date = ls.d)          AS days_since_publish,
+        ANY_VALUE(f.segment)            FILTER (WHERE f.snapshot_date = ls.d)          AS segment,
+        MAX(f.views_gained)             FILTER (WHERE f.snapshot_date = ls.d)          AS views_gained_last_day,
+        MAX(f.days_since_prev_snapshot) FILTER (WHERE f.snapshot_date = ls.d)          AS last_day_span_days,
+        CAST(SUM(f.views_gained)        FILTER (WHERE f.snapshot_date > ls.d - 7) AS BIGINT) AS views_gained_7d,
+        CAST(SUM(f.days_since_prev_snapshot) FILTER (WHERE f.snapshot_date > ls.d - 7
+                                                     AND f.views_gained IS NOT NULL) AS BIGINT) AS days_covered_7d,
+        ANY_VALUE(ls.d)                                                                 AS as_of_date
+    FROM fact_video_daily f, ls
+    GROUP BY f.video_id
+    HAVING COUNT(*) FILTER (WHERE f.snapshot_date = ls.d) > 0
+)
+SELECT
+    w.video_id,
+    d.channel_id,
+    c.brand,
+    d.title,
+    d.content_type,
+    d.format,
+    d.published_date_utc,
+    w.as_of_date,
+    w.segment,
+    w.days_since_publish,
+    w.latest_views,
+    w.views_gained_last_day,
+    w.last_day_span_days,
+    w.views_gained_7d,
+    w.days_covered_7d,
+    w.views_gained_7d / NULLIF(w.days_covered_7d, 0)                     AS avg_daily_views_7d,
+    CASE WHEN w.views_gained_last_day IS NOT NULL THEN
+        RANK() OVER (PARTITION BY d.channel_id, (w.views_gained_last_day IS NOT NULL)
+                     ORDER BY w.views_gained_last_day DESC) END          AS rank_last_day_in_channel,
+    CASE WHEN w.views_gained_7d IS NOT NULL THEN
+        RANK() OVER (PARTITION BY d.channel_id, (w.views_gained_7d IS NOT NULL)
+                     ORDER BY w.views_gained_7d DESC) END                AS rank_7d_in_channel
+FROM w
+JOIN dim_video d   USING (video_id)
+JOIN dim_channel c USING (channel_id);
+
+
+-- ---------------------------------------------------------------------------
+-- mart_channel_views_split: where each channel's daily views come from
+-- (grain: channel_id, snapshot_date, segment)
+-- ---------------------------------------------------------------------------
+-- The three tracked segments are sums of video views_gained. "Untracked older
+-- catalog" = the channel's total_views_gained minus all tracked videos, i.e. views
+-- earned by videos this project doesn't track (older than 12 months and not top 50).
+-- Caveat: YouTube updates channel totals and video counts on slightly different
+-- schedules, so the untracked number can be off (even negative) on single days.
+-- validate.py warns when that happens. Read it over several days, not one.
+CREATE OR REPLACE TABLE mart_channel_views_split AS
+WITH tracked AS (
+    SELECT channel_id, snapshot_date, segment,
+           COUNT(*)                          AS n_videos,
+           CAST(SUM(views_gained) AS BIGINT) AS views_gained
+    FROM fact_video_daily
+    WHERE views_gained IS NOT NULL
+    GROUP BY ALL
+),
+untracked AS (
+    SELECT c.channel_id, c.snapshot_date, 'Untracked older catalog' AS segment,
+           CAST(NULL AS BIGINT)                                  AS n_videos,
+           c.total_views_gained - COALESCE(t.views_gained, 0)    AS views_gained
+    FROM fact_channel_daily c
+    LEFT JOIN (SELECT channel_id, snapshot_date, CAST(SUM(views_gained) AS BIGINT) AS views_gained
+               FROM tracked GROUP BY ALL) t USING (channel_id, snapshot_date)
+    WHERE c.total_views_gained IS NOT NULL
+)
+SELECT
+    x.channel_id,
+    ch.brand,
+    x.snapshot_date,
+    f.days_since_prev_snapshot,
+    x.segment,
+    CASE x.segment WHEN 'New release (0-30 days)'    THEN 1
+                   WHEN 'All-time top 50'            THEN 2
+                   WHEN 'Other recent (31-365 days)' THEN 3
+                   ELSE 4 END                         AS segment_order,
+    x.n_videos,
+    x.views_gained
+FROM (SELECT * FROM tracked UNION ALL SELECT * FROM untracked) x
+JOIN dim_channel ch USING (channel_id)
+JOIN fact_channel_daily f USING (channel_id, snapshot_date);

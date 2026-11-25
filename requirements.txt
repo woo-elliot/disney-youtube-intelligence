@@ -1,0 +1,8 @@
+# Kept small on purpose: each library has one clear job.
+requests>=2.32        # plain HTTPS calls to the YouTube Data API (easier to explain than the Google client library)
+python-dotenv>=1.0    # loads API keys from .env locally
+pyyaml>=6.0           # reads config/channels.yaml
+pandas>=2.2           # tabular handling before writing Parquet
+pyarrow>=17.0         # Parquet read/write
+duckdb>=1.1           # local warehouse (single file)
+anthropic>=0.40       # Phase 5: comment classifier + NL-to-SQL agent

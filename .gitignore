@@ -32,3 +32,6 @@ data/raw/*
 !data/raw/.gitkeep
 exports/*
 !exports/.gitkeep
+
+# Regenerated on every build
+data/validation_report.md

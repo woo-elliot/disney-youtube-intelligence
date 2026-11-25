@@ -44,7 +44,7 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env   # then paste your YOUTUBE_API_KEY
 python ingest/resolve_channels.py   # once: verify handles -> config/channels.yaml (10 units)
-python ingest/snapshot.py           # daily: ~220 units (first run ~1,900: picks each channel's all-time top 50)
+python ingest/snapshot.py           # daily: ~330 units (weekly top-50 re-pick ~2,700)
 python ingest/comments.py           # as needed: top 30 recent trailers x 200 comments (~60 units)
 ```
 

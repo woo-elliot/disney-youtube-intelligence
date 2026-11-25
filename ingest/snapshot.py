@@ -218,7 +218,10 @@ def main():
 
     # 2. Pinned all-time top 50s (full pass on the first run or when asked).
     mode = "daily"
-    if args.repin or not PINNED_PATH.exists():
+    # Also re-pick when a channel was added to the config after the list was made.
+    stale = PINNED_PATH.exists() and bool(
+        {c["channel_id"] for c in channels} - set(pd.read_csv(PINNED_PATH)["channel_id"]))
+    if args.repin or not PINNED_PATH.exists() or stale:
         mode = "full_repin"
         print("Picking all-time top videos (full pass over every upload)...")
         pick_top_videos(client, channels, snapshot_date, run_ts)

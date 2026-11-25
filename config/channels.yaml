@@ -62,21 +62,3 @@ channels:
   status: ok
   channel_id: UCpVm7bg6pXKo1Pr6k5kxG9A
   uploads_playlist_id: UUpVm7bg6pXKo1Pr6k5kxG9A
-- brand: Warner Bros.
-  handle: '@warnerbros'
-  group: benchmark
-  status: ok
-  channel_id: UCjmJDM5pRKbUlVIzDYYWb6g
-  uploads_playlist_id: UUjmJDM5pRKbUlVIzDYYWb6g
-- brand: Universal Pictures
-  handle: '@universalpictures'
-  group: benchmark
-  status: ok
-  channel_id: UCq0OueAsdxH6b8nyAspwViw
-  uploads_playlist_id: UUq0OueAsdxH6b8nyAspwViw
-- brand: Netflix
-  handle: '@netflix'
-  group: benchmark
-  status: ok
-  channel_id: UCWOA1ZGywLbqmigxE4Qlvuw
-  uploads_playlist_id: UUWOA1ZGywLbqmigxE4Qlvuw

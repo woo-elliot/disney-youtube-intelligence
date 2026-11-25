@@ -225,7 +225,9 @@ def main():
         mode = "full_repin"
         print("Picking all-time top videos (full pass over every upload)...")
         pick_top_videos(client, channels, snapshot_date, run_ts)
-    pinned_ids = set(pd.read_csv(PINNED_PATH)["video_id"])
+    pinned = pd.read_csv(PINNED_PATH)
+    # Ignore pins for channels no longer in the config (e.g. after removing a channel).
+    pinned_ids = set(pinned[pinned["channel_id"].isin({c["channel_id"] for c in channels})]["video_id"])
 
     # 3. Recent uploads within the lookback window.
     recent_ids = set()

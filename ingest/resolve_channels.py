@@ -19,7 +19,7 @@ from youtube_client import YouTubeClient  # noqa: E402
 
 CONFIG_PATH = Path(__file__).resolve().parents[1] / "config" / "channels.yaml"
 
-# Starting list from the brief. group: "disney" vs "benchmark" (non-Disney comparison).
+# Starting list from the brief. All are Disney-owned channels (see note below).
 TARGETS = [
     ("Disney", "@disney", "disney"),
     ("Marvel Entertainment", "@marvel", "disney"),
@@ -31,11 +31,8 @@ TARGETS = [
     ("20th Century Studios", "@20thcenturystudios", "disney"),
     ("Disney Parks", "@disneyparks", "disney"),
     ("National Geographic", "@natgeo", "disney"),
-    # Non-Disney benchmarks (approved 2026-11-25). Handles verified with forHandle;
-    # note "@universal" is an unrelated small channel, the studio is "@universalpictures".
-    ("Warner Bros.", "@warnerbros", "benchmark"),
-    ("Universal Pictures", "@universalpictures", "benchmark"),
-    ("Netflix", "@netflix", "benchmark"),
+    # Non-Disney benchmark channels were tried and removed on 2026-11-25:
+    # policy III.E.2.a only allows combining data across channels of the same content owner.
 ]
 
 

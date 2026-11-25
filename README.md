@@ -12,7 +12,7 @@ Built with **Claude Code** (AI-assisted development).
 |---|---|---|
 | 0 | Repo setup, API key | Done |
 | 1 | Channel config (verified handles → channel IDs) | Done: 10/10 resolved |
-| 2 | Daily ingestion + GitHub Actions schedule | Pipeline working locally; GitHub setup pending |
+| 2 | Daily ingestion + GitHub Actions schedule | Done: daily at 14:00 UTC since 2026-11-25 |
 | 3 | DuckDB warehouse (staging → dims/facts → marts) + validation | Not started |
 | 4 | Exports + Tableau build guide + UX style guide | Not started |
 | 5 | LLM layer (comment classifier + eval, NL-to-SQL agent) | Not started |

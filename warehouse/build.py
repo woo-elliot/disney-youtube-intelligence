@@ -11,11 +11,14 @@ Why rebuild from scratch every time instead of updating in place:
     rebuild guarantees the warehouse drops them too
 
 Steps:
-  1. delete data/warehouse.duckdb
-  2. register the raw Parquet snapshots and config/channels.yaml as tables
-  3. run warehouse/sql/*.sql in file-name order (staging -> dims -> facts -> marts)
-  4. record build metadata in meta_build
-  5. run warehouse/validate.py; exit code 1 if any check FAILS
+  1. delete raw snapshot days that reached the 30-day limit (ingest/retention.py)
+  2. delete data/warehouse.duckdb
+  3. register the raw Parquet snapshots and config/channels.yaml as tables
+  4. run warehouse/sql/*.sql in file-name order (staging -> dims -> facts -> marts)
+  5. record build metadata (meta_build), the run logs (meta_runs) and the list of
+     stored snapshot days with their delete dates (meta_snapshot_inventory)
+  6. run warehouse/validate.py; exit code 1 if any check FAILS
+  7. only if validation passed: write the Tableau CSVs to exports/ (warehouse/export.py)
 """
 
 import argparse
@@ -35,7 +38,12 @@ SQL_DIR = ROOT / "warehouse" / "sql"
 CONFIG_PATH = ROOT / "config" / "channels.yaml"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(ROOT / "ingest"))
+import export  # noqa: E402
 import validate  # noqa: E402
+from retention import RETENTION_DAYS, purge_expired  # noqa: E402
+
+RUN_LOGS = {"local": RAW_DIR / "run_log.csv", "cloud": RAW_DIR / "ci_run_log.csv"}
 
 
 def register_inputs(con):
@@ -52,14 +60,56 @@ def register_inputs(con):
     con.unregister("config_df")
 
 
+def register_meta(con, sql_files, built_at):
+    """Pipeline metadata for the Data health page. None of this is YouTube data."""
+    snapshot_days = con.execute(
+        "SELECT COUNT(DISTINCT snapshot_date), MIN(snapshot_date), MAX(snapshot_date) FROM stg_videos").fetchone()
+    # refresh_or_remove_by: the day the OLDEST data in this build reaches the 30-day
+    # limit. Any published copy (Tableau Public) must be refreshed or taken down by then.
+    con.execute("""CREATE TABLE meta_build AS SELECT ?::TIMESTAMP AS built_at_utc, ? AS snapshot_days,
+                   ?::DATE AS first_snapshot, ?::DATE AS last_snapshot,
+                   ?::DATE + ? AS refresh_or_remove_by, ? AS sql_files""",
+                [built_at, *snapshot_days, snapshot_days[1], RETENTION_DAYS, ", ".join(f.name for f in sql_files)])
+
+    con.execute(f"""
+        CREATE TABLE meta_snapshot_inventory AS
+        SELECT snapshot_date,
+               MIN(snapshot_ts_utc)          AS snapshot_ts_utc,
+               COUNT(DISTINCT channel_id)    AS channels,
+               COUNT(*)                      AS videos,
+               snapshot_date + {RETENTION_DAYS} AS delete_on   -- same rule as ingest/retention.py
+        FROM stg_videos GROUP BY snapshot_date ORDER BY snapshot_date""")
+
+    logs = []
+    for source, path in RUN_LOGS.items():
+        if path.exists():
+            df = pd.read_csv(path, dtype={"ci_run_id": "string", "errors": "string"})
+            df.insert(0, "source", source)
+            logs.append(df)
+    runs = pd.concat(logs, ignore_index=True) if logs else pd.DataFrame(columns=["source", "run_ts_utc"])
+    runs["run_ts_utc"] = pd.to_datetime(runs["run_ts_utc"], utc=True).dt.tz_localize(None)
+    con.register("runs_df", runs)
+    con.execute("""CREATE TABLE meta_runs AS
+                   SELECT *, 10000 AS daily_quota_limit   -- default YouTube Data API daily quota
+                   FROM runs_df ORDER BY run_ts_utc""")
+    con.unregister("runs_df")
+    return snapshot_days
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--pull", action="store_true", help="download cloud snapshots first (needs gh)")
     ap.add_argument("--no-validate", action="store_true")
+    ap.add_argument("--no-export", action="store_true", help="skip writing exports/")
     args = ap.parse_args()
 
     if args.pull:
         subprocess.run([sys.executable, str(ROOT / "ingest" / "pull_artifacts.py")], check=True)
+
+    # Downloaded snapshots land in data/raw/ too, so the 30-day rule is applied here as well.
+    purged = purge_expired(RAW_DIR, datetime.now(timezone.utc).date())
+    if purged:
+        print(f"deleted {len(purged)} expired snapshot day(s) (30-day API policy): {', '.join(purged)}")
 
     DB_PATH.unlink(missing_ok=True)
     con = duckdb.connect(str(DB_PATH))
@@ -71,10 +121,7 @@ def main():
         con.execute(f.read_text())
         print(f"ran {f.name}")
 
-    snapshot_days = con.execute("SELECT COUNT(DISTINCT snapshot_date), MIN(snapshot_date), MAX(snapshot_date) FROM stg_videos").fetchone()
-    con.execute("""CREATE TABLE meta_build AS SELECT ? AS built_at_utc, ? AS snapshot_days,
-                   ? AS first_snapshot, ? AS last_snapshot, ? AS sql_files""",
-                [datetime.now(timezone.utc).replace(tzinfo=None), *snapshot_days, ", ".join(f.name for f in sql_files)])
+    snapshot_days = register_meta(con, sql_files, datetime.now(timezone.utc).replace(tzinfo=None))
 
     print(f"\nWarehouse: {DB_PATH.relative_to(ROOT)}  ({snapshot_days[0]} snapshot days, "
           f"{snapshot_days[1]} -> {snapshot_days[2]})")
@@ -87,6 +134,11 @@ def main():
     if not args.no_validate:
         print()
         ok = validate.run(con)
+    if ok and not args.no_export:
+        print()
+        export.run(con)
+    elif not ok:
+        print("\nValidation failed, so exports/ was NOT updated.")
     con.close()
     sys.exit(0 if ok else 1)
 

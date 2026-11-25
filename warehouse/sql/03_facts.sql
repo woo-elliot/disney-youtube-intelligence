@@ -29,6 +29,7 @@ WITH s AS (
         v.view_count    AS views,
         v.like_count    AS likes,
         v.comment_count AS comments,
+        v.is_pinned_top,
         LAG(v.snapshot_date) OVER w AS prev_snapshot_date,
         LAG(v.view_count)    OVER w AS prev_views,
         LAG(v.like_count)    OVER w AS prev_likes,
@@ -52,7 +53,15 @@ SELECT
     s.snapshot_date - d.published_date_utc                          AS days_since_publish,
     -- exact age in hours at the moment of the snapshot (used for day-N velocity)
     date_diff('minute', d.published_at_utc, s.snapshot_ts_utc) / 60.0 AS hours_since_publish,
-    s.prev_snapshot_date IS NULL                                    AS is_first_snapshot
+    s.prev_snapshot_date IS NULL                                    AS is_first_snapshot,
+    s.is_pinned_top,
+    -- Why the video is tracked ON THIS DAY (first match wins). Used by the
+    -- "What's moving now" page to split a channel's daily views.
+    CASE
+        WHEN s.snapshot_date - d.published_date_utc <= 30 THEN 'New release (0-30 days)'
+        WHEN s.is_pinned_top                               THEN 'All-time top 50'
+        ELSE                                                    'Other recent (31-365 days)'
+    END                                                             AS segment
 FROM s
 JOIN dim_video d USING (video_id);
 

@@ -32,6 +32,7 @@ import pandas as pd
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from retention import purge_expired  # noqa: E402
 from youtube_client import YouTubeAPIError, YouTubeClient  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,10 +43,8 @@ RUN_LOG_PATH = RAW_DIR / "run_log.csv"
 
 TOP_N_PINNED = 50
 
-# YouTube API Developer Policies III.E.4.b/d: public ("Non-Authorized") API data,
-# statistics included, may not be stored for more than 30 days. Every run deletes
-# local raw files older than this, so the policy is enforced by the code, not by memory.
-RETENTION_DAYS = 30
+# 30-day storage rule (API policy III.E.4): see ingest/retention.py. Every run
+# deletes expired raw days, so the policy is enforced by the code, not by memory.
 BATCH = 50  # API maximum ids per channels.list / videos.list call
 
 
@@ -175,27 +174,6 @@ def pick_top_videos(client, channels, snapshot_date, run_ts):
     return pinned
 
 
-# ---------- retention ----------
-
-def purge_expired(today):
-    """Delete snapshot folders and comment files older than RETENTION_DAYS."""
-    import shutil
-    oldest_allowed = today - timedelta(days=RETENTION_DAYS)
-    removed = []
-    for path in list(RAW_DIR.iterdir()) + list((RAW_DIR / "comments").glob("*.parquet")):
-        name = path.stem if path.is_file() else path.name
-        try:
-            day = datetime.strptime(name, "%Y-%m-%d").date()
-        except ValueError:
-            continue  # not a dated file (run_log.csv, pinned list, ...)
-        if day < oldest_allowed:
-            shutil.rmtree(path) if path.is_dir() else path.unlink()
-            removed.append(name)
-    return removed
-
-
-# ---------- run log ----------
-
 def append_run_log(row):
     new_file = not RUN_LOG_PATH.exists()
     with RUN_LOG_PATH.open("a", newline="") as f:
@@ -262,7 +240,7 @@ def main():
     pd.DataFrame(channel_rows).to_parquet(day_dir / "channels.parquet", index=False)
     pd.DataFrame(video_rows).to_parquet(day_dir / "videos.parquet", index=False)
 
-    purged = purge_expired(now.date())
+    purged = purge_expired(RAW_DIR, now.date())
     missing = len(video_ids) - len(video_rows)  # private/deleted since discovery
     append_run_log({
         "run_ts_utc": run_ts,

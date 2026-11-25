@@ -7,7 +7,7 @@ The warehouse is rebuilt from scratch by `python warehouse/build.py`. For how th
 - `_utc` timestamps are UTC. `_pt` timestamps are Pacific time (America/Los_Angeles), the studios' local time.
 - `*_gained` = the increase between two consecutive snapshots of a YouTube-provided total. This is the kind of metric YouTube's API policy guide lists as acceptable. No ratios or scores are computed anywhere ([Data policy](../README.md#data-policy)).
 - **Source** codes: **API** = straight from the YouTube Data API v3 (method in brackets); **Derived** = computed in this project's SQL; **Config** = `config/channels.yaml`.
-- Retention: every row comes from snapshots at most 30 days old (enforced by `snapshot.py` and checked by `validate.py`).
+- Retention: every row comes from snapshots less than 30 days old. A snapshot dated D is deleted on D + 30 by `ingest/retention.py`, which runs in both `snapshot.py` and `build.py`; `validate.py` fails the build if anything older remains.
 
 **Tables at a glance**
 
@@ -26,7 +26,9 @@ The warehouse is rebuilt from scratch by `python warehouse/build.py`. For how th
 | Mart | `mart_format_performance` | channel × format | `04_marts.sql` |
 | Mart | `mart_title_features` | channel × format × feature × value | `04_marts.sql` |
 | Mart | `mart_publish_timing` | channel × format × weekday × hour (PT) | `04_marts.sql` |
-| Meta | `config_channels`, `meta_build`, `meta_validation` | config row / build / check | `build.py`, `validate.py` |
+| Mart | `mart_video_movers` | video (in the latest snapshot) | `04_marts.sql` |
+| Mart | `mart_channel_views_split` | channel × snapshot day × segment | `04_marts.sql` |
+| Meta | `config_channels`, `meta_build`, `meta_validation`, `meta_snapshot_inventory`, `meta_runs` | config row / build / check / snapshot day / pipeline run | `build.py`, `validate.py` |
 
 ---
 
@@ -166,6 +168,8 @@ Grain: (video_id, snapshot_date). This is the time series of each tracked video.
 | days_since_publish | BIGINT | snapshot_date − published_date_utc | Calendar days |
 | hours_since_publish | DOUBLE | Exact age at snapshot time | Used for day-N velocity |
 | is_first_snapshot | BOOLEAN | First time this video was observed | |
+| is_pinned_top | BOOLEAN | In its channel's all-time top 50 list on that day | From stg_videos |
+| segment | VARCHAR | Why the video is tracked on that day, first match wins: `New release (0-30 days)` (published ≤ 30 days before the snapshot), `All-time top 50`, `Other recent (31-365 days)` | Derived. A video moves from New release to another segment as it ages |
 
 ### `fact_channel_daily`
 Grain: (channel_id, snapshot_date).
@@ -187,7 +191,7 @@ Grain: (channel_id, snapshot_date).
 
 Rules for all marts:
 - Every mart is at channel grain or finer. No cross-channel totals or rankings (API policy).
-- `sum_views` and `n_videos` sit next to averages, so Tableau can re-aggregate correctly: `SUM(sum_views) / SUM(n_videos)`.
+- `sum_views`/`n_videos` and `sum_views_day_7`/`n_with_day_7` sit next to the averages, so Tableau can re-aggregate correctly: `SUM(sum_views) / SUM(n_videos)`.
 - **Medians cannot be re-aggregated.** Use them only at the mart's own grain.
 - The **comparable set** used by the format, title and timing marts is videos published 7–365 days before the latest snapshot, excluding upcoming and live videos. Lifetime views depend strongly on age, so `avg_views_day_7` (age-controlled) is the fairer comparison once enough day-7 values exist (check `n_with_day_7`).
 
@@ -212,18 +216,42 @@ Grain: video_id (only videos with at least one observed day-N value). Powers the
 
 ### `mart_format_performance`
 Grain: (channel_id, format). Powers the Format & timing page.
-Columns: `channel_id`, `brand`, `format`, `n_videos`, `sum_views`, `avg_views`, `median_views` (lifetime views at the latest snapshot), `n_with_day_7`, `avg_views_day_7`, `avg_duration_sec`.
+Columns: `channel_id`, `brand`, `format`, `n_videos`, `sum_views`, `avg_views`, `median_views` (lifetime views at the latest snapshot), `n_with_day_7`, `sum_views_day_7`, `avg_views_day_7`, `avg_duration_sec`.
 
 ### `mart_title_features`
 Grain: (channel_id, format, feature, feature_value). Long layout: one row per feature value.
 `feature` is one of: `Title length` (values `<30`, `30-49`, `50-69`, `70+`), `Has "Trailer"`, `Has "Official"`, `Has "Teaser"`, `Has a number`, `Has an ALL-CAPS word` (values `Yes` or `No`).
-Columns: `channel_id`, `brand`, `format`, `feature`, `feature_value`, `n_videos`, `sum_views`, `avg_views`, `median_views`, `n_with_day_7`, `avg_views_day_7`.
+Columns: `channel_id`, `brand`, `format`, `feature`, `feature_value`, `n_videos`, `sum_views`, `avg_views`, `median_views`, `n_with_day_7`, `sum_views_day_7`, `avg_views_day_7`.
 *Caveat:* these are associations, not causes. For example, "Trailer" titles may do well because trailers accompany big releases.
 
 ### `mart_publish_timing`
 Grain: (channel_id, format, publish_day_of_week_pt, publish_hour_pt).
-Columns: `channel_id`, `brand`, `format`, `publish_day_of_week_pt`, `publish_day_of_week_num_pt` (for sorting), `publish_hour_pt`, `n_videos`, `sum_views`, `avg_views`, `median_views`, `n_with_day_7`, `avg_views_day_7`.
+Columns: `channel_id`, `brand`, `format`, `publish_day_of_week_pt`, `publish_day_of_week_num_pt` (for sorting), `publish_hour_pt`, `n_videos`, `sum_views`, `avg_views`, `median_views`, `n_with_day_7`, `sum_views_day_7`, `avg_views_day_7`.
 *Caveat:* many day × hour cells hold only 1–2 videos, so filter to `n_videos >= 3` before drawing conclusions.
+
+### `mart_video_movers`
+Grain: video_id, for every video in the latest snapshot. Powers the What's moving now page.
+
+| Column | Type | Definition |
+|---|---|---|
+| video_id, channel_id, brand, title, content_type, format, published_date_utc | | From dim_video and dim_channel |
+| as_of_date | DATE | The latest snapshot date (the day these numbers describe) |
+| segment | VARCHAR | As in fact_video_daily, on the latest day |
+| days_since_publish, latest_views | BIGINT | On the latest day |
+| views_gained_last_day | BIGINT | views_gained on the latest snapshot. NULL on a video's first snapshot |
+| last_day_span_days | BIGINT | Days that increase covers (> 1 after a missed run) |
+| views_gained_7d | BIGINT | Sum of views_gained over snapshots in the last 7 days |
+| days_covered_7d | BIGINT | Days those increases actually cover (fewer than 7 early in tracking) |
+| avg_daily_views_7d | DOUBLE | views_gained_7d / days_covered_7d: a simple average of daily increases ("average daily views", acceptable under the policy guide) |
+| rank_last_day_in_channel, rank_7d_in_channel | BIGINT | Rank by the two increases **within the channel only**. NULL when the increase is NULL |
+
+### `mart_channel_views_split`
+Grain: (channel_id, snapshot_date, segment). Where a channel's daily views come from. Powers the What's moving now page.
+Columns: `channel_id`, `brand`, `snapshot_date`, `days_since_prev_snapshot`, `segment`, `segment_order` (1–4, for sorting), `n_videos` (NULL for the untracked row), `views_gained`.
+- The three tracked segments are sums of `views_gained` from fact_video_daily.
+- `Untracked older catalog` = the channel's `total_views_gained` minus all tracked videos: views earned by videos older than 12 months that aren't in the top 50.
+- *Caveat:* YouTube updates channel totals and video counts at slightly different times, so the untracked row can be off, or even negative, on single days. `validate.py` warns when it's negative. Read it across several days.
+- Empty until there are two snapshot days (increases need a previous day).
 
 ---
 
@@ -231,9 +259,15 @@ Columns: `channel_id`, `brand`, `format`, `publish_day_of_week_pt`, `publish_day
 
 | Table | Contents |
 |---|---|
+Pipeline metadata, not YouTube data. Powers the Data health page.
+
+| Table | Contents |
+|---|---|
 | `config_channels` | `config/channels.yaml` loaded as a table: brand, handle, group, status, channel_id, uploads_playlist_id |
-| `meta_build` | One row per build: `built_at_utc`, `snapshot_days`, `first_snapshot`, `last_snapshot`, `sql_files` |
+| `meta_build` | One row per build: `built_at_utc`, `snapshot_days`, `first_snapshot`, `last_snapshot`, `refresh_or_remove_by` (first_snapshot + 30: the date any published copy must be refreshed or taken down), `sql_files` |
 | `meta_validation` | One row per check from the latest build: `checked_at_utc`, `check`, `status` (PASS / WARN / FAIL), `detail` |
+| `meta_snapshot_inventory` | One row per stored snapshot day: `snapshot_date`, `snapshot_ts_utc`, `channels`, `videos`, `delete_on` (snapshot_date + 30, the rule in `ingest/retention.py`) |
+| `meta_runs` | One row per snapshot run, from `run_log.csv` (`source` = local) and `ci_run_log.csv` (`source` = cloud): `run_ts_utc`, `snapshot_date`, `mode`, `lookback_days`, `channels_processed`, `videos_requested`, `videos_returned`, `api_calls`, `quota_units_est`, `purged_days`, `error_count`, `errors`, `ci_run_id`, `daily_quota_limit` (10,000, the default Data API quota) |
 
 ## Files outside the warehouse
 
@@ -244,4 +278,5 @@ Columns: `channel_id`, `brand`, `format`, `publish_day_of_week_pt`, `publish_day
 | `data/raw/run_log.csv` | One row per local snapshot run: time, mode, channels, videos, API calls, quota units, purged days, errors | No |
 | `data/raw/ci_run_log.csv` | Same columns plus `ci_run_id`, for cloud runs | No |
 | `data/validation_report.md` | Latest validation results | No (regenerated) |
+| `exports/*.csv`, `exports/_manifest.csv` | Dashboard tables for Tableau, written by `warehouse/export.py` only when validation passes; the manifest lists rows, build time and `refresh_or_remove_by` | No (API data) |
 | `config/channels.yaml` | Brand, handle and verified IDs only | Yes |

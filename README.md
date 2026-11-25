@@ -14,7 +14,7 @@ Built with **Claude Code** (AI-assisted development).
 | 1 | Channel config (verified handles → channel IDs) | Done: 10/10 resolved |
 | 2 | Daily ingestion + GitHub Actions schedule | Done: daily at 14:00 UTC since 2026-11-25 |
 | 3 | DuckDB warehouse (staging → dims/facts → marts) + validation | Done: 12 checks passing |
-| 4 | Exports + Tableau build guide + UX style guide | Not started |
+| 4 | Exports + Tableau build guide + UX style guide | Code and docs done; dashboard build in Tableau Public next |
 | 5 | LLM layer (NL-to-SQL agent + eval) | Not started |
 | 6 | Docs + executive memo | Not started |
 
@@ -46,10 +46,10 @@ pip install -r requirements.txt
 cp .env.example .env   # then paste your YOUTUBE_API_KEY
 python ingest/resolve_channels.py   # once: verify handles -> config/channels.yaml (10 units)
 python ingest/snapshot.py           # daily: ~220 units (weekly top-50 re-pick ~1,900). Normally runs in GitHub Actions
-python warehouse/build.py --pull    # download cloud snapshots, rebuild the warehouse, run validation
+python warehouse/build.py --pull    # download cloud snapshots, rebuild, validate (13 checks), export CSVs for Tableau
 ```
 
-_(Pipeline commands added as each phase lands.)_
+Then build the dashboard with [docs/tableau_build_guide.md](docs/tableau_build_guide.md).
 
 ## Decisions that differ from the brief
 
@@ -57,22 +57,28 @@ _(Pipeline commands added as each phase lands.)_
 
 - **No YouTube comment collection or sentiment analysis, and no non-Disney comparison channels.** Both were in the original brief and were dropped for API-policy reasons (below).
 
+- **Dashboard page 4 is "What's moving now" instead of "Audience voice", plus a 5th "Data health" page.** Audience voice needed comment sentiment. The brief's engagement-rate and week-over-week-growth measures aren't built either (derived metrics).
+
 ## Data policy
 
 This project follows the [YouTube API Services Developer Policies](https://developers.google.com/youtube/terms/developer-policies) and the [policy guide](https://developers.google.com/youtube/terms/developer-policies-guide) strictly. Wherever a rule was ambiguous, the stricter reading was used. Each rule below is enforced in code or design.
 
 | Rule (policy section) | How this project complies |
 |---|---|
-| Public API data, statistics included, may be stored for at most 30 days (III.E.4.b, d) | `snapshot.py` deletes local raw files older than 30 days on every run. GitHub Actions stores snapshots as artifacts with `retention-days: 30`. No YouTube data is ever committed to git, because git history is permanent. `config/channels.yaml` holds identifiers only. The 3–4 week analysis window fits inside the limit. |
+| Public API data, statistics included, may be stored for at most 30 days (III.E.4.b, d) | `ingest/retention.py` deletes a snapshot dated D on day D + 30. It runs in `snapshot.py` and again in `build.py`, so snapshots downloaded from the cloud are deleted on the laptop too. `exports/` is rewritten from the warehouse on every build. GitHub Actions stores snapshots as artifacts with `retention-days: 30`. No YouTube data is ever committed to git, because git history is permanent. `config/channels.yaml` holds identifiers only. The 3–4 week analysis window fits inside the limit. |
 | No new or derived metrics without YouTube's approval (III.E.4.h) | Only metrics the policy guide lists as acceptable: raw counts, increases (e.g. views gained since publish, subscribers gained), and simple averages (e.g. average daily views). No engagement rates, ratios or scores. |
 | No ranking or tracking views between different channels (policy guide); combining data only across channels of the same content owner (III.E.2.a) | Only Disney-owned channels are tracked. Each channel's metrics are shown on their own, with no cross-channel totals or leaderboards. Rankings exist only within a single channel. |
 | Comment text is API data under the same limits; no derived data from it | Comments are not collected. (An early version pulled comments for a planned sentiment classifier. That was removed and the data deleted.) |
-| Show that YouTube is the source (III.F.2.a) | Every dashboard page cites "Source: YouTube Data API". Any published dashboard is refreshed or taken down within 30 days of its data. |
+| Show that YouTube is the source (III.F.2.a) | Every dashboard page cites "Source: YouTube Data API". |
+| Published copies count as storage too | The Tableau Public workbook is refreshed weekly, or taken down by the `refresh_or_remove_by` date that every build prints. Workbook download is turned off. The README links to the live dashboard instead of committing screenshots of the numbers to git. |
 | Never expose API credentials (III.D.4) | Key in a git-ignored `.env` locally and an encrypted Actions secret in CI. |
 
 ## Dashboard
 
-_(Screenshots and Tableau Public link added in Phase 4.)_
+Five pages, each one channel at a time: **1. Portfolio overview**, **2. Release performance**, **3. Format & timing**, **4. What's moving now** (which videos are gaining views, and new releases vs. top hits vs. older catalog), **5. Data health** (validation checks, freshness, quota use and the 30-day deletion timeline).
+
+- Build steps: [docs/tableau_build_guide.md](docs/tableau_build_guide.md) · Design standard: [docs/dashboard_ux_style_guide.md](docs/dashboard_ux_style_guide.md)
+- Tableau Public link: _(added after the first publish)_
 
 ## LLM evaluation
 

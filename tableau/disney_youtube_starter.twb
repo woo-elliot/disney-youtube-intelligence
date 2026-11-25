@@ -1,0 +1,1867 @@
+<?xml version='1.0' encoding='utf-8' ?>
+<workbook xmlns:user="http://www.tableausoftware.com/xml/user" source-build="2026.3.2 (20263.26.1120.1648)" source-platform="mac" version="18.1">
+  <preferences />
+  <datasources>
+    <datasource hasconnection="false" inline="true" name="Parameters" version="18.1">
+      <aliases enabled="yes" />
+      <column caption="Channel" datatype="string" name="[Parameter 1]" param-domain-type="list" role="measure" type="nominal" value="&quot;Disney&quot;">
+        <calculation class="tableau" formula="&quot;Disney&quot;" />
+        <members>
+          <member value="&quot;20th Century Studios&quot;" />
+          <member value="&quot;Disney&quot;" />
+          <member value="&quot;Disney Parks&quot;" />
+          <member value="&quot;Disney+&quot;" />
+          <member value="&quot;Hulu&quot;" />
+          <member value="&quot;Marvel Entertainment&quot;" />
+          <member value="&quot;National Geographic&quot;" />
+          <member value="&quot;Pixar&quot;" />
+          <member value="&quot;Star Wars&quot;" />
+          <member value="&quot;Walt Disney Animation Studios&quot;" />
+        </members>
+      </column>
+      <column caption="Moving window" datatype="string" name="[Parameter 2]" param-domain-type="list" role="measure" type="nominal" value="&quot;Last day&quot;">
+        <calculation class="tableau" formula="&quot;Last day&quot;" />
+        <members>
+          <member value="&quot;Last day&quot;" />
+          <member value="&quot;Last 7 days&quot;" />
+        </members>
+      </column>
+    </datasource>
+    <datasource caption="Brand daily" inline="true" name="federated.brand_daily" version="18.1">
+      <connection class="federated">
+        <named-connections>
+          <named-connection caption="mart_brand_daily" name="textscan.brand_daily">
+            <connection class="textscan" directory="/Users/elliotwoo/disney-youtube-intelligence/exports" filename="mart_brand_daily.csv" password="" server="" />
+          </named-connection>
+        </named-connections>
+        <relation connection="textscan.brand_daily" name="mart_brand_daily.csv" table="[mart_brand_daily#csv]" type="table">
+          <columns character-set="UTF-8" header="yes" locale="en_US" separator=",">
+            <column datatype="string" name="channel_id" ordinal="0" />
+            <column datatype="string" name="brand" ordinal="1" />
+            <column datatype="date" name="snapshot_date" ordinal="2" />
+            <column datatype="integer" name="subscribers" ordinal="3" />
+            <column datatype="integer" name="subscribers_gained" ordinal="4" />
+            <column datatype="integer" name="total_views" ordinal="5" />
+            <column datatype="integer" name="total_views_gained" ordinal="6" />
+            <column datatype="integer" name="video_count" ordinal="7" />
+            <column datatype="integer" name="videos_added" ordinal="8" />
+            <column datatype="integer" name="days_since_prev_snapshot" ordinal="9" />
+            <column datatype="integer" name="tracked_videos" ordinal="10" />
+            <column datatype="integer" name="tracked_views_gained" ordinal="11" />
+          </columns>
+        </relation>
+      </connection>
+      <aliases enabled="yes" />
+      <column caption="Channel id" datatype="string" name="[channel_id]" role="dimension" type="nominal" />
+      <column caption="Channel" datatype="string" name="[brand]" role="dimension" type="nominal" />
+      <column caption="Snapshot date" datatype="date" name="[snapshot_date]" role="dimension" type="ordinal" />
+      <column caption="Subscribers (rounded)" datatype="integer" name="[subscribers]" role="measure" type="quantitative" />
+      <column caption="Subscribers gained" datatype="integer" name="[subscribers_gained]" role="measure" type="quantitative" />
+      <column caption="Total views" datatype="integer" name="[total_views]" role="measure" type="quantitative" />
+      <column caption="Views gained (channel)" datatype="integer" name="[total_views_gained]" role="measure" type="quantitative" />
+      <column caption="Public videos" datatype="integer" name="[video_count]" role="measure" type="quantitative" />
+      <column caption="Videos added (net)" datatype="integer" name="[videos_added]" role="measure" type="quantitative" />
+      <column caption="Days since prev snapshot" datatype="integer" name="[days_since_prev_snapshot]" role="measure" type="quantitative" />
+      <column caption="Tracked videos" datatype="integer" name="[tracked_videos]" role="measure" type="quantitative" />
+      <column caption="Views gained (tracked videos)" datatype="integer" name="[tracked_views_gained]" role="measure" type="quantitative" />
+      <column caption="Is selected channel" datatype="boolean" name="[Calc_is_selected]" role="dimension" type="nominal">
+        <calculation class="tableau" formula="[brand] = [Parameters].[Parameter 1]" />
+      </column>
+      <column caption="Is latest snapshot" datatype="boolean" name="[Calc_latest]" role="dimension" type="nominal">
+        <calculation class="tableau" formula="[snapshot_date] = {FIXED : MAX([snapshot_date])}" />
+      </column>
+    </datasource>
+    <datasource caption="Channels" inline="true" name="federated.channels" version="18.1">
+      <connection class="federated">
+        <named-connections>
+          <named-connection caption="dim_channel" name="textscan.channels">
+            <connection class="textscan" directory="/Users/elliotwoo/disney-youtube-intelligence/exports" filename="dim_channel.csv" password="" server="" />
+          </named-connection>
+        </named-connections>
+        <relation connection="textscan.channels" name="dim_channel.csv" table="[dim_channel#csv]" type="table">
+          <columns character-set="UTF-8" header="yes" locale="en_US" separator=",">
+            <column datatype="string" name="channel_id" ordinal="0" />
+            <column datatype="string" name="brand" ordinal="1" />
+            <column datatype="string" name="handle" ordinal="2" />
+            <column datatype="string" name="title" ordinal="3" />
+            <column datatype="string" name="country" ordinal="4" />
+            <column datatype="datetime" name="created_at_utc" ordinal="5" />
+            <column datatype="string" name="uploads_playlist_id" ordinal="6" />
+            <column datatype="date" name="first_snapshot_date" ordinal="7" />
+            <column datatype="date" name="last_snapshot_date" ordinal="8" />
+          </columns>
+        </relation>
+      </connection>
+      <aliases enabled="yes" />
+      <column caption="Channel id" datatype="string" name="[channel_id]" role="dimension" type="nominal" />
+      <column caption="Channel" datatype="string" name="[brand]" role="dimension" type="nominal" />
+      <column caption="Handle" datatype="string" name="[handle]" role="dimension" type="nominal" />
+      <column caption="Title" datatype="string" name="[title]" role="dimension" type="nominal" />
+      <column caption="Country" datatype="string" name="[country]" role="dimension" type="nominal" />
+      <column caption="Created at utc" datatype="datetime" name="[created_at_utc]" role="dimension" type="ordinal" />
+      <column caption="Uploads playlist id" datatype="string" name="[uploads_playlist_id]" role="dimension" type="nominal" />
+      <column caption="First snapshot date" datatype="date" name="[first_snapshot_date]" role="dimension" type="ordinal" />
+      <column caption="Last snapshot date" datatype="date" name="[last_snapshot_date]" role="dimension" type="ordinal" />
+    </datasource>
+    <datasource caption="Release performance" inline="true" name="federated.release" version="18.1">
+      <connection class="federated">
+        <named-connections>
+          <named-connection caption="mart_video_first_n_days" name="textscan.release">
+            <connection class="textscan" directory="/Users/elliotwoo/disney-youtube-intelligence/exports" filename="mart_video_first_n_days.csv" password="" server="" />
+          </named-connection>
+        </named-connections>
+        <relation connection="textscan.release" name="mart_video_first_n_days.csv" table="[mart_video_first_n_days#csv]" type="table">
+          <columns character-set="UTF-8" header="yes" locale="en_US" separator=",">
+            <column datatype="string" name="video_id" ordinal="0" />
+            <column datatype="string" name="channel_id" ordinal="1" />
+            <column datatype="string" name="brand" ordinal="2" />
+            <column datatype="string" name="title" ordinal="3" />
+            <column datatype="string" name="content_type" ordinal="4" />
+            <column datatype="string" name="format" ordinal="5" />
+            <column datatype="datetime" name="published_at_utc" ordinal="6" />
+            <column datatype="date" name="published_date_utc" ordinal="7" />
+            <column datatype="integer" name="views_day_1" ordinal="8" />
+            <column datatype="integer" name="views_day_3" ordinal="9" />
+            <column datatype="integer" name="views_day_7" ordinal="10" />
+            <column datatype="integer" name="views_day_14" ordinal="11" />
+            <column datatype="integer" name="views_day_28" ordinal="12" />
+            <column datatype="real" name="age_hours_day_7" ordinal="13" />
+            <column datatype="integer" name="latest_views" ordinal="14" />
+            <column datatype="integer" name="latest_days_since_publish" ordinal="15" />
+            <column datatype="integer" name="rank_day_7_in_channel" ordinal="16" />
+          </columns>
+        </relation>
+      </connection>
+      <aliases enabled="yes" />
+      <column caption="Video id" datatype="string" name="[video_id]" role="dimension" type="nominal" />
+      <column caption="Channel id" datatype="string" name="[channel_id]" role="dimension" type="nominal" />
+      <column caption="Channel" datatype="string" name="[brand]" role="dimension" type="nominal" />
+      <column caption="Title" datatype="string" name="[title]" role="dimension" type="nominal" />
+      <column caption="Content type" datatype="string" name="[content_type]" role="dimension" type="nominal" />
+      <column caption="Format" datatype="string" name="[format]" role="dimension" type="nominal" />
+      <column caption="Published at utc" datatype="datetime" name="[published_at_utc]" role="dimension" type="ordinal" />
+      <column caption="Published date utc" datatype="date" name="[published_date_utc]" role="dimension" type="ordinal" />
+      <column caption="Views at day 1" datatype="integer" name="[views_day_1]" role="measure" type="quantitative" />
+      <column caption="Views at day 3" datatype="integer" name="[views_day_3]" role="measure" type="quantitative" />
+      <column caption="Views at day 7" datatype="integer" name="[views_day_7]" role="measure" type="quantitative" />
+      <column caption="Views at day 14" datatype="integer" name="[views_day_14]" role="measure" type="quantitative" />
+      <column caption="Views at day 28" datatype="integer" name="[views_day_28]" role="measure" type="quantitative" />
+      <column caption="Age hours day 7" datatype="real" name="[age_hours_day_7]" role="measure" type="quantitative" />
+      <column caption="Views (lifetime)" datatype="integer" name="[latest_views]" role="measure" type="quantitative" />
+      <column caption="Latest days since publish" datatype="integer" name="[latest_days_since_publish]" role="measure" type="quantitative" />
+      <column caption="Rank day 7 in channel" datatype="integer" name="[rank_day_7_in_channel]" role="dimension" type="ordinal" />
+      <column caption="Is selected channel" datatype="boolean" name="[Calc_is_selected]" role="dimension" type="nominal">
+        <calculation class="tableau" formula="[brand] = [Parameters].[Parameter 1]" />
+      </column>
+      <column caption="Video link" datatype="string" name="[Calc_link]" role="dimension" type="nominal">
+        <calculation class="tableau" formula="&quot;https://www.youtube.com/watch?v=&quot; + [video_id]" />
+      </column>
+      <column caption="Has day-7 value" datatype="boolean" name="[Calc_has_d7]" role="dimension" type="nominal">
+        <calculation class="tableau" formula="NOT ISNULL([views_day_7])" />
+      </column>
+    </datasource>
+    <datasource caption="Format performance" inline="true" name="federated.format" version="18.1">
+      <connection class="federated">
+        <named-connections>
+          <named-connection caption="mart_format_performance" name="textscan.format">
+            <connection class="textscan" directory="/Users/elliotwoo/disney-youtube-intelligence/exports" filename="mart_format_performance.csv" password="" server="" />
+          </named-connection>
+        </named-connections>
+        <relation connection="textscan.format" name="mart_format_performance.csv" table="[mart_format_performance#csv]" type="table">
+          <columns character-set="UTF-8" header="yes" locale="en_US" separator=",">
+            <column datatype="string" name="channel_id" ordinal="0" />
+            <column datatype="string" name="brand" ordinal="1" />
+            <column datatype="string" name="format" ordinal="2" />
+            <column datatype="integer" name="n_videos" ordinal="3" />
+            <column datatype="integer" name="sum_views" ordinal="4" />
+            <column datatype="real" name="avg_views" ordinal="5" />
+            <column datatype="real" name="median_views" ordinal="6" />
+            <column datatype="integer" name="n_with_day_7" ordinal="7" />
+            <column datatype="integer" name="sum_views_day_7" ordinal="8" />
+            <column datatype="real" name="avg_views_day_7" ordinal="9" />
+            <column datatype="real" name="avg_duration_sec" ordinal="10" />
+          </columns>
+        </relation>
+      </connection>
+      <aliases enabled="yes" />
+      <column caption="Channel id" datatype="string" name="[channel_id]" role="dimension" type="nominal" />
+      <column caption="Channel" datatype="string" name="[brand]" role="dimension" type="nominal" />
+      <column caption="Format" datatype="string" name="[format]" role="dimension" type="nominal" />
+      <column caption="Videos (n)" datatype="integer" name="[n_videos]" role="measure" type="quantitative" />
+      <column caption="Sum views" datatype="integer" name="[sum_views]" role="measure" type="quantitative" />
+      <column caption="Avg views" datatype="real" name="[avg_views]" role="measure" type="quantitative" />
+      <column caption="Median views" datatype="real" name="[median_views]" role="measure" type="quantitative" />
+      <column caption="N with day 7" datatype="integer" name="[n_with_day_7]" role="measure" type="quantitative" />
+      <column caption="Sum views day 7" datatype="integer" name="[sum_views_day_7]" role="measure" type="quantitative" />
+      <column caption="Avg views day 7" datatype="real" name="[avg_views_day_7]" role="measure" type="quantitative" />
+      <column caption="Avg duration sec" datatype="real" name="[avg_duration_sec]" role="measure" type="quantitative" />
+      <column caption="Is selected channel" datatype="boolean" name="[Calc_is_selected]" role="dimension" type="nominal">
+        <calculation class="tableau" formula="[brand] = [Parameters].[Parameter 1]" />
+      </column>
+      <column caption="Avg views" datatype="real" name="[Calc_avg_views]" role="measure" type="quantitative">
+        <calculation class="tableau" formula="SUM([sum_views]) / SUM([n_videos])" />
+      </column>
+      <column caption="Avg views at day 7" datatype="real" name="[Calc_avg_d7]" role="measure" type="quantitative">
+        <calculation class="tableau" formula="SUM([sum_views_day_7]) / SUM([n_with_day_7])" />
+      </column>
+    </datasource>
+    <datasource caption="Title features" inline="true" name="federated.title" version="18.1">
+      <connection class="federated">
+        <named-connections>
+          <named-connection caption="mart_title_features" name="textscan.title">
+            <connection class="textscan" directory="/Users/elliotwoo/disney-youtube-intelligence/exports" filename="mart_title_features.csv" password="" server="" />
+          </named-connection>
+        </named-connections>
+        <relation connection="textscan.title" name="mart_title_features.csv" table="[mart_title_features#csv]" type="table">
+          <columns character-set="UTF-8" header="yes" locale="en_US" separator=",">
+            <column datatype="string" name="channel_id" ordinal="0" />
+            <column datatype="string" name="brand" ordinal="1" />
+            <column datatype="string" name="format" ordinal="2" />
+            <column datatype="string" name="feature" ordinal="3" />
+            <column datatype="string" name="feature_value" ordinal="4" />
+            <column datatype="integer" name="n_videos" ordinal="5" />
+            <column datatype="integer" name="sum_views" ordinal="6" />
+            <column datatype="real" name="avg_views" ordinal="7" />
+            <column datatype="real" name="median_views" ordinal="8" />
+            <column datatype="integer" name="n_with_day_7" ordinal="9" />
+            <column datatype="integer" name="sum_views_day_7" ordinal="10" />
+            <column datatype="real" name="avg_views_day_7" ordinal="11" />
+          </columns>
+        </relation>
+      </connection>
+      <aliases enabled="yes" />
+      <column caption="Channel id" datatype="string" name="[channel_id]" role="dimension" type="nominal" />
+      <column caption="Channel" datatype="string" name="[brand]" role="dimension" type="nominal" />
+      <column caption="Format" datatype="string" name="[format]" role="dimension" type="nominal" />
+      <column caption="Feature" datatype="string" name="[feature]" role="dimension" type="nominal" />
+      <column caption="Feature value" datatype="string" name="[feature_value]" role="dimension" type="nominal" />
+      <column caption="Videos (n)" datatype="integer" name="[n_videos]" role="measure" type="quantitative" />
+      <column caption="Sum views" datatype="integer" name="[sum_views]" role="measure" type="quantitative" />
+      <column caption="Avg views" datatype="real" name="[avg_views]" role="measure" type="quantitative" />
+      <column caption="Median views" datatype="real" name="[median_views]" role="measure" type="quantitative" />
+      <column caption="N with day 7" datatype="integer" name="[n_with_day_7]" role="measure" type="quantitative" />
+      <column caption="Sum views day 7" datatype="integer" name="[sum_views_day_7]" role="measure" type="quantitative" />
+      <column caption="Avg views day 7" datatype="real" name="[avg_views_day_7]" role="measure" type="quantitative" />
+      <column caption="Is selected channel" datatype="boolean" name="[Calc_is_selected]" role="dimension" type="nominal">
+        <calculation class="tableau" formula="[brand] = [Parameters].[Parameter 1]" />
+      </column>
+      <column caption="Avg views" datatype="real" name="[Calc_avg_views]" role="measure" type="quantitative">
+        <calculation class="tableau" formula="SUM([sum_views]) / SUM([n_videos])" />
+      </column>
+      <column caption="Avg views at day 7" datatype="real" name="[Calc_avg_d7]" role="measure" type="quantitative">
+        <calculation class="tableau" formula="SUM([sum_views_day_7]) / SUM([n_with_day_7])" />
+      </column>
+    </datasource>
+    <datasource caption="Publish timing" inline="true" name="federated.timing" version="18.1">
+      <connection class="federated">
+        <named-connections>
+          <named-connection caption="mart_publish_timing" name="textscan.timing">
+            <connection class="textscan" directory="/Users/elliotwoo/disney-youtube-intelligence/exports" filename="mart_publish_timing.csv" password="" server="" />
+          </named-connection>
+        </named-connections>
+        <relation connection="textscan.timing" name="mart_publish_timing.csv" table="[mart_publish_timing#csv]" type="table">
+          <columns character-set="UTF-8" header="yes" locale="en_US" separator=",">
+            <column datatype="string" name="channel_id" ordinal="0" />
+            <column datatype="string" name="brand" ordinal="1" />
+            <column datatype="string" name="format" ordinal="2" />
+            <column datatype="string" name="publish_day_of_week_pt" ordinal="3" />
+            <column datatype="integer" name="publish_day_of_week_num_pt" ordinal="4" />
+            <column datatype="integer" name="publish_hour_pt" ordinal="5" />
+            <column datatype="integer" name="n_videos" ordinal="6" />
+            <column datatype="integer" name="sum_views" ordinal="7" />
+            <column datatype="real" name="avg_views" ordinal="8" />
+            <column datatype="real" name="median_views" ordinal="9" />
+            <column datatype="integer" name="n_with_day_7" ordinal="10" />
+            <column datatype="integer" name="sum_views_day_7" ordinal="11" />
+            <column datatype="real" name="avg_views_day_7" ordinal="12" />
+          </columns>
+        </relation>
+      </connection>
+      <aliases enabled="yes" />
+      <column caption="Channel id" datatype="string" name="[channel_id]" role="dimension" type="nominal" />
+      <column caption="Channel" datatype="string" name="[brand]" role="dimension" type="nominal" />
+      <column caption="Format" datatype="string" name="[format]" role="dimension" type="nominal" />
+      <column caption="Day published (PT)" datatype="string" name="[publish_day_of_week_pt]" role="dimension" type="nominal" />
+      <column caption="Publish day of week num pt" datatype="integer" name="[publish_day_of_week_num_pt]" role="dimension" type="ordinal" />
+      <column caption="Hour published (PT)" datatype="integer" name="[publish_hour_pt]" role="dimension" type="ordinal" />
+      <column caption="Videos (n)" datatype="integer" name="[n_videos]" role="measure" type="quantitative" />
+      <column caption="Sum views" datatype="integer" name="[sum_views]" role="measure" type="quantitative" />
+      <column caption="Avg views" datatype="real" name="[avg_views]" role="measure" type="quantitative" />
+      <column caption="Median views" datatype="real" name="[median_views]" role="measure" type="quantitative" />
+      <column caption="N with day 7" datatype="integer" name="[n_with_day_7]" role="measure" type="quantitative" />
+      <column caption="Sum views day 7" datatype="integer" name="[sum_views_day_7]" role="measure" type="quantitative" />
+      <column caption="Avg views day 7" datatype="real" name="[avg_views_day_7]" role="measure" type="quantitative" />
+      <column caption="Is selected channel" datatype="boolean" name="[Calc_is_selected]" role="dimension" type="nominal">
+        <calculation class="tableau" formula="[brand] = [Parameters].[Parameter 1]" />
+      </column>
+      <column caption="Avg views" datatype="real" name="[Calc_avg_views]" role="measure" type="quantitative">
+        <calculation class="tableau" formula="SUM([sum_views]) / SUM([n_videos])" />
+      </column>
+      <column caption="Avg views at day 7" datatype="real" name="[Calc_avg_d7]" role="measure" type="quantitative">
+        <calculation class="tableau" formula="SUM([sum_views_day_7]) / SUM([n_with_day_7])" />
+      </column>
+      <column caption="Enough videos" datatype="boolean" name="[Calc_enough]" role="measure" type="nominal">
+        <calculation class="tableau" formula="SUM([n_videos]) &gt;= 3" />
+      </column>
+    </datasource>
+    <datasource caption="Video movers" inline="true" name="federated.movers" version="18.1">
+      <connection class="federated">
+        <named-connections>
+          <named-connection caption="mart_video_movers" name="textscan.movers">
+            <connection class="textscan" directory="/Users/elliotwoo/disney-youtube-intelligence/exports" filename="mart_video_movers.csv" password="" server="" />
+          </named-connection>
+        </named-connections>
+        <relation connection="textscan.movers" name="mart_video_movers.csv" table="[mart_video_movers#csv]" type="table">
+          <columns character-set="UTF-8" header="yes" locale="en_US" separator=",">
+            <column datatype="string" name="video_id" ordinal="0" />
+            <column datatype="string" name="channel_id" ordinal="1" />
+            <column datatype="string" name="brand" ordinal="2" />
+            <column datatype="string" name="title" ordinal="3" />
+            <column datatype="string" name="content_type" ordinal="4" />
+            <column datatype="string" name="format" ordinal="5" />
+            <column datatype="date" name="published_date_utc" ordinal="6" />
+            <column datatype="date" name="as_of_date" ordinal="7" />
+            <column datatype="string" name="segment" ordinal="8" />
+            <column datatype="integer" name="days_since_publish" ordinal="9" />
+            <column datatype="integer" name="latest_views" ordinal="10" />
+            <column datatype="integer" name="views_gained_last_day" ordinal="11" />
+            <column datatype="integer" name="last_day_span_days" ordinal="12" />
+            <column datatype="integer" name="views_gained_7d" ordinal="13" />
+            <column datatype="integer" name="days_covered_7d" ordinal="14" />
+            <column datatype="real" name="avg_daily_views_7d" ordinal="15" />
+            <column datatype="integer" name="rank_last_day_in_channel" ordinal="16" />
+            <column datatype="integer" name="rank_7d_in_channel" ordinal="17" />
+          </columns>
+        </relation>
+      </connection>
+      <aliases enabled="yes" />
+      <column caption="Video id" datatype="string" name="[video_id]" role="dimension" type="nominal" />
+      <column caption="Channel id" datatype="string" name="[channel_id]" role="dimension" type="nominal" />
+      <column caption="Channel" datatype="string" name="[brand]" role="dimension" type="nominal" />
+      <column caption="Title" datatype="string" name="[title]" role="dimension" type="nominal" />
+      <column caption="Content type" datatype="string" name="[content_type]" role="dimension" type="nominal" />
+      <column caption="Format" datatype="string" name="[format]" role="dimension" type="nominal" />
+      <column caption="Published date utc" datatype="date" name="[published_date_utc]" role="dimension" type="ordinal" />
+      <column caption="As of date" datatype="date" name="[as_of_date]" role="dimension" type="ordinal" />
+      <column caption="Segment" datatype="string" name="[segment]" role="dimension" type="nominal" />
+      <column caption="Days since publish" datatype="integer" name="[days_since_publish]" role="measure" type="quantitative" />
+      <column caption="Views (lifetime)" datatype="integer" name="[latest_views]" role="measure" type="quantitative" />
+      <column caption="Views gained (last day)" datatype="integer" name="[views_gained_last_day]" role="measure" type="quantitative" />
+      <column caption="Last day span days" datatype="integer" name="[last_day_span_days]" role="measure" type="quantitative" />
+      <column caption="Views gained (last 7 days)" datatype="integer" name="[views_gained_7d]" role="measure" type="quantitative" />
+      <column caption="Days covered 7d" datatype="integer" name="[days_covered_7d]" role="measure" type="quantitative" />
+      <column caption="Avg daily views (last 7 days)" datatype="real" name="[avg_daily_views_7d]" role="measure" type="quantitative" />
+      <column caption="Rank last day in channel" datatype="integer" name="[rank_last_day_in_channel]" role="dimension" type="ordinal" />
+      <column caption="Rank 7d in channel" datatype="integer" name="[rank_7d_in_channel]" role="dimension" type="ordinal" />
+      <column caption="Is selected channel" datatype="boolean" name="[Calc_is_selected]" role="dimension" type="nominal">
+        <calculation class="tableau" formula="[brand] = [Parameters].[Parameter 1]" />
+      </column>
+      <column caption="Video link" datatype="string" name="[Calc_link]" role="dimension" type="nominal">
+        <calculation class="tableau" formula="&quot;https://www.youtube.com/watch?v=&quot; + [video_id]" />
+      </column>
+      <column caption="Views gained (window)" datatype="integer" name="[Calc_win_views]" role="measure" type="quantitative">
+        <calculation class="tableau" formula="IF [Parameters].[Parameter 2] = &quot;Last day&quot; THEN [views_gained_last_day] ELSE [views_gained_7d] END" />
+      </column>
+      <column caption="Rank in channel (window)" datatype="integer" name="[Calc_win_rank]" role="dimension" type="ordinal">
+        <calculation class="tableau" formula="IF [Parameters].[Parameter 2] = &quot;Last day&quot; THEN [rank_last_day_in_channel] ELSE [rank_7d_in_channel] END" />
+      </column>
+      <column caption="Is top 15" datatype="boolean" name="[Calc_top15]" role="dimension" type="nominal">
+        <calculation class="tableau" formula="(IF [Parameters].[Parameter 2] = &quot;Last day&quot; THEN [rank_last_day_in_channel] ELSE [rank_7d_in_channel] END) &lt;= 15" />
+      </column>
+    </datasource>
+    <datasource caption="Channel views split" inline="true" name="federated.split" version="18.1">
+      <connection class="federated">
+        <named-connections>
+          <named-connection caption="mart_channel_views_split" name="textscan.split">
+            <connection class="textscan" directory="/Users/elliotwoo/disney-youtube-intelligence/exports" filename="mart_channel_views_split.csv" password="" server="" />
+          </named-connection>
+        </named-connections>
+        <relation connection="textscan.split" name="mart_channel_views_split.csv" table="[mart_channel_views_split#csv]" type="table">
+          <columns character-set="UTF-8" header="yes" locale="en_US" separator=",">
+            <column datatype="string" name="channel_id" ordinal="0" />
+            <column datatype="string" name="brand" ordinal="1" />
+            <column datatype="date" name="snapshot_date" ordinal="2" />
+            <column datatype="integer" name="days_since_prev_snapshot" ordinal="3" />
+            <column datatype="string" name="segment" ordinal="4" />
+            <column datatype="integer" name="segment_order" ordinal="5" />
+            <column datatype="integer" name="n_videos" ordinal="6" />
+            <column datatype="integer" name="views_gained" ordinal="7" />
+          </columns>
+        </relation>
+      </connection>
+      <aliases enabled="yes" />
+      <column caption="Channel id" datatype="string" name="[channel_id]" role="dimension" type="nominal" />
+      <column caption="Channel" datatype="string" name="[brand]" role="dimension" type="nominal" />
+      <column caption="Snapshot date" datatype="date" name="[snapshot_date]" role="dimension" type="ordinal" />
+      <column caption="Days since prev snapshot" datatype="integer" name="[days_since_prev_snapshot]" role="measure" type="quantitative" />
+      <column caption="Segment" datatype="string" name="[segment]" role="dimension" type="nominal" />
+      <column caption="Segment order" datatype="integer" name="[segment_order]" role="dimension" type="ordinal" />
+      <column caption="Videos (n)" datatype="integer" name="[n_videos]" role="measure" type="quantitative" />
+      <column caption="Views gained" datatype="integer" name="[views_gained]" role="measure" type="quantitative" />
+      <column caption="Is selected channel" datatype="boolean" name="[Calc_is_selected]" role="dimension" type="nominal">
+        <calculation class="tableau" formula="[brand] = [Parameters].[Parameter 1]" />
+      </column>
+    </datasource>
+    <datasource caption="Build" inline="true" name="federated.build" version="18.1">
+      <connection class="federated">
+        <named-connections>
+          <named-connection caption="meta_build" name="textscan.build">
+            <connection class="textscan" directory="/Users/elliotwoo/disney-youtube-intelligence/exports" filename="meta_build.csv" password="" server="" />
+          </named-connection>
+        </named-connections>
+        <relation connection="textscan.build" name="meta_build.csv" table="[meta_build#csv]" type="table">
+          <columns character-set="UTF-8" header="yes" locale="en_US" separator=",">
+            <column datatype="datetime" name="built_at_utc" ordinal="0" />
+            <column datatype="integer" name="snapshot_days" ordinal="1" />
+            <column datatype="date" name="first_snapshot" ordinal="2" />
+            <column datatype="date" name="last_snapshot" ordinal="3" />
+            <column datatype="date" name="refresh_or_remove_by" ordinal="4" />
+            <column datatype="string" name="sql_files" ordinal="5" />
+          </columns>
+        </relation>
+      </connection>
+      <aliases enabled="yes" />
+      <column caption="Built at utc" datatype="datetime" name="[built_at_utc]" role="dimension" type="ordinal" />
+      <column caption="Snapshot days" datatype="integer" name="[snapshot_days]" role="measure" type="quantitative" />
+      <column caption="First snapshot" datatype="date" name="[first_snapshot]" role="dimension" type="ordinal" />
+      <column caption="Last snapshot" datatype="date" name="[last_snapshot]" role="dimension" type="ordinal" />
+      <column caption="Refresh or remove by" datatype="date" name="[refresh_or_remove_by]" role="dimension" type="ordinal" />
+      <column caption="Sql files" datatype="string" name="[sql_files]" role="dimension" type="nominal" />
+      <column caption="Days until refresh deadline" datatype="integer" name="[Calc_days_left]" role="measure" type="quantitative">
+        <calculation class="tableau" formula="DATEDIFF('day', TODAY(), [refresh_or_remove_by])" />
+      </column>
+    </datasource>
+    <datasource caption="Validation" inline="true" name="federated.validation" version="18.1">
+      <connection class="federated">
+        <named-connections>
+          <named-connection caption="meta_validation" name="textscan.validation">
+            <connection class="textscan" directory="/Users/elliotwoo/disney-youtube-intelligence/exports" filename="meta_validation.csv" password="" server="" />
+          </named-connection>
+        </named-connections>
+        <relation connection="textscan.validation" name="meta_validation.csv" table="[meta_validation#csv]" type="table">
+          <columns character-set="UTF-8" header="yes" locale="en_US" separator=",">
+            <column datatype="datetime" name="checked_at_utc" ordinal="0" />
+            <column datatype="string" name="check" ordinal="1" />
+            <column datatype="string" name="status" ordinal="2" />
+            <column datatype="string" name="detail" ordinal="3" />
+          </columns>
+        </relation>
+      </connection>
+      <aliases enabled="yes" />
+      <column caption="Checked at utc" datatype="datetime" name="[checked_at_utc]" role="dimension" type="ordinal" />
+      <column caption="Check" datatype="string" name="[check]" role="dimension" type="nominal" />
+      <column caption="Status" datatype="string" name="[status]" role="dimension" type="nominal" />
+      <column caption="Detail" datatype="string" name="[detail]" role="dimension" type="nominal" />
+      <column caption="Status label" datatype="string" name="[Calc_status_label]" role="dimension" type="nominal">
+        <calculation class="tableau" formula="CASE [status] WHEN &quot;PASS&quot; THEN &quot;✓ Pass&quot; WHEN &quot;WARN&quot; THEN &quot;! Warn&quot; WHEN &quot;FAIL&quot; THEN &quot;✕ Fail&quot; END" />
+      </column>
+    </datasource>
+    <datasource caption="Snapshot inventory" inline="true" name="federated.inventory" version="18.1">
+      <connection class="federated">
+        <named-connections>
+          <named-connection caption="meta_snapshot_inventory" name="textscan.inventory">
+            <connection class="textscan" directory="/Users/elliotwoo/disney-youtube-intelligence/exports" filename="meta_snapshot_inventory.csv" password="" server="" />
+          </named-connection>
+        </named-connections>
+        <relation connection="textscan.inventory" name="meta_snapshot_inventory.csv" table="[meta_snapshot_inventory#csv]" type="table">
+          <columns character-set="UTF-8" header="yes" locale="en_US" separator=",">
+            <column datatype="date" name="snapshot_date" ordinal="0" />
+            <column datatype="datetime" name="snapshot_ts_utc" ordinal="1" />
+            <column datatype="integer" name="channels" ordinal="2" />
+            <column datatype="integer" name="videos" ordinal="3" />
+            <column datatype="date" name="delete_on" ordinal="4" />
+          </columns>
+        </relation>
+      </connection>
+      <aliases enabled="yes" />
+      <column caption="Snapshot date" datatype="date" name="[snapshot_date]" role="dimension" type="ordinal" />
+      <column caption="Snapshot ts utc" datatype="datetime" name="[snapshot_ts_utc]" role="dimension" type="ordinal" />
+      <column caption="Channels" datatype="integer" name="[channels]" role="measure" type="quantitative" />
+      <column caption="Videos" datatype="integer" name="[videos]" role="measure" type="quantitative" />
+      <column caption="Delete on" datatype="date" name="[delete_on]" role="dimension" type="ordinal" />
+      <column caption="Days kept" datatype="integer" name="[Calc_days_stored]" role="measure" type="quantitative">
+        <calculation class="tableau" formula="DATEDIFF('day', [snapshot_date], [delete_on])" />
+      </column>
+    </datasource>
+    <datasource caption="Pipeline runs" inline="true" name="federated.runs" version="18.1">
+      <connection class="federated">
+        <named-connections>
+          <named-connection caption="meta_runs" name="textscan.runs">
+            <connection class="textscan" directory="/Users/elliotwoo/disney-youtube-intelligence/exports" filename="meta_runs.csv" password="" server="" />
+          </named-connection>
+        </named-connections>
+        <relation connection="textscan.runs" name="meta_runs.csv" table="[meta_runs#csv]" type="table">
+          <columns character-set="UTF-8" header="yes" locale="en_US" separator=",">
+            <column datatype="string" name="source" ordinal="0" />
+            <column datatype="datetime" name="run_ts_utc" ordinal="1" />
+            <column datatype="string" name="snapshot_date" ordinal="2" />
+            <column datatype="string" name="mode" ordinal="3" />
+            <column datatype="integer" name="lookback_days" ordinal="4" />
+            <column datatype="integer" name="channels_processed" ordinal="5" />
+            <column datatype="integer" name="videos_requested" ordinal="6" />
+            <column datatype="integer" name="videos_returned" ordinal="7" />
+            <column datatype="integer" name="api_calls" ordinal="8" />
+            <column datatype="integer" name="quota_units_est" ordinal="9" />
+            <column datatype="integer" name="purged_days" ordinal="10" />
+            <column datatype="integer" name="error_count" ordinal="11" />
+            <column datatype="string" name="errors" ordinal="12" />
+            <column datatype="string" name="ci_run_id" ordinal="13" />
+            <column datatype="integer" name="daily_quota_limit" ordinal="14" />
+          </columns>
+        </relation>
+      </connection>
+      <aliases enabled="yes" />
+      <column caption="Source" datatype="string" name="[source]" role="dimension" type="nominal" />
+      <column caption="Run ts utc" datatype="datetime" name="[run_ts_utc]" role="dimension" type="ordinal" />
+      <column caption="Snapshot date" datatype="string" name="[snapshot_date]" role="dimension" type="nominal" />
+      <column caption="Mode" datatype="string" name="[mode]" role="dimension" type="nominal" />
+      <column caption="Lookback days" datatype="integer" name="[lookback_days]" role="dimension" type="ordinal" />
+      <column caption="Channels processed" datatype="integer" name="[channels_processed]" role="measure" type="quantitative" />
+      <column caption="Videos requested" datatype="integer" name="[videos_requested]" role="measure" type="quantitative" />
+      <column caption="Videos returned" datatype="integer" name="[videos_returned]" role="measure" type="quantitative" />
+      <column caption="Api calls" datatype="integer" name="[api_calls]" role="measure" type="quantitative" />
+      <column caption="Quota units used" datatype="integer" name="[quota_units_est]" role="measure" type="quantitative" />
+      <column caption="Purged days" datatype="integer" name="[purged_days]" role="measure" type="quantitative" />
+      <column caption="Error count" datatype="integer" name="[error_count]" role="measure" type="quantitative" />
+      <column caption="Errors" datatype="string" name="[errors]" role="dimension" type="nominal" />
+      <column caption="Ci run id" datatype="string" name="[ci_run_id]" role="dimension" type="nominal" />
+      <column caption="Daily quota limit" datatype="integer" name="[daily_quota_limit]" role="measure" type="quantitative" />
+    </datasource>
+  </datasources>
+  <worksheets>
+    <worksheet name="Data as of">
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="Build" name="federated.build" />
+          </datasources>
+          <datasource-dependencies datasource="federated.build">
+            <column caption="Built at utc" datatype="datetime" name="[built_at_utc]" role="dimension" type="ordinal" />
+            <column caption="Snapshot days" datatype="integer" name="[snapshot_days]" role="measure" type="quantitative" />
+            <column caption="First snapshot" datatype="date" name="[first_snapshot]" role="dimension" type="ordinal" />
+            <column caption="Last snapshot" datatype="date" name="[last_snapshot]" role="dimension" type="ordinal" />
+            <column caption="Refresh or remove by" datatype="date" name="[refresh_or_remove_by]" role="dimension" type="ordinal" />
+            <column caption="Sql files" datatype="string" name="[sql_files]" role="dimension" type="nominal" />
+            <column caption="Days until refresh deadline" datatype="integer" name="[Calc_days_left]" role="measure" type="quantitative">
+              <calculation class="tableau" formula="DATEDIFF('day', TODAY(), [refresh_or_remove_by])" />
+            </column>
+            <column-instance column="[last_snapshot]" derivation="None" name="[none:last_snapshot:ok]" pivot="key" type="ordinal" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style />
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Text" />
+            <encodings>
+              <text column="[federated.build].[none:last_snapshot:ok]" />
+            </encodings>
+          </pane>
+        </panes>
+        <rows />
+        <cols />
+      </table>
+    </worksheet>
+    <worksheet name="P1 · Channel tiles">
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="Parameters" name="Parameters" />
+            <datasource caption="Brand daily" name="federated.brand_daily" />
+          </datasources>
+          <datasource-dependencies datasource="Parameters">
+            <column caption="Channel" datatype="string" name="[Parameter 1]" param-domain-type="list" role="measure" type="nominal" value="&quot;Disney&quot;">
+              <calculation class="tableau" formula="&quot;Disney&quot;" />
+            </column>
+            <column caption="Moving window" datatype="string" name="[Parameter 2]" param-domain-type="list" role="measure" type="nominal" value="&quot;Last day&quot;">
+              <calculation class="tableau" formula="&quot;Last day&quot;" />
+            </column>
+          </datasource-dependencies>
+          <datasource-dependencies datasource="federated.brand_daily">
+            <column caption="Channel id" datatype="string" name="[channel_id]" role="dimension" type="nominal" />
+            <column caption="Channel" datatype="string" name="[brand]" role="dimension" type="nominal" />
+            <column caption="Snapshot date" datatype="date" name="[snapshot_date]" role="dimension" type="ordinal" />
+            <column caption="Subscribers (rounded)" datatype="integer" name="[subscribers]" role="measure" type="quantitative" />
+            <column caption="Subscribers gained" datatype="integer" name="[subscribers_gained]" role="measure" type="quantitative" />
+            <column caption="Total views" datatype="integer" name="[total_views]" role="measure" type="quantitative" />
+            <column caption="Views gained (channel)" datatype="integer" name="[total_views_gained]" role="measure" type="quantitative" />
+            <column caption="Public videos" datatype="integer" name="[video_count]" role="measure" type="quantitative" />
+            <column caption="Videos added (net)" datatype="integer" name="[videos_added]" role="measure" type="quantitative" />
+            <column caption="Days since prev snapshot" datatype="integer" name="[days_since_prev_snapshot]" role="measure" type="quantitative" />
+            <column caption="Tracked videos" datatype="integer" name="[tracked_videos]" role="measure" type="quantitative" />
+            <column caption="Views gained (tracked videos)" datatype="integer" name="[tracked_views_gained]" role="measure" type="quantitative" />
+            <column caption="Is selected channel" datatype="boolean" name="[Calc_is_selected]" role="dimension" type="nominal">
+              <calculation class="tableau" formula="[brand] = [Parameters].[Parameter 1]" />
+            </column>
+            <column caption="Is latest snapshot" datatype="boolean" name="[Calc_latest]" role="dimension" type="nominal">
+              <calculation class="tableau" formula="[snapshot_date] = {FIXED : MAX([snapshot_date])}" />
+            </column>
+            <column-instance column="[brand]" derivation="None" name="[none:brand:nk]" pivot="key" type="nominal" />
+            <column-instance column="[Calc_latest]" derivation="None" name="[none:Calc_latest:nk]" pivot="key" type="nominal" />
+            <column-instance column="[subscribers]" derivation="Sum" name="[sum:subscribers:qk]" pivot="key" type="quantitative" />
+            <column-instance column="[total_views]" derivation="Sum" name="[sum:total_views:qk]" pivot="key" type="quantitative" />
+            <column-instance column="[video_count]" derivation="Sum" name="[sum:video_count:qk]" pivot="key" type="quantitative" />
+            <column-instance column="[total_views_gained]" derivation="Sum" name="[sum:total_views_gained:qk]" pivot="key" type="quantitative" />
+          </datasource-dependencies>
+          <filter class="categorical" column="[federated.brand_daily].[none:Calc_latest:nk]">
+            <groupfilter function="member" level="[none:Calc_latest:nk]" member="true" user:ui-domain="database" user:ui-enumeration="inclusive" user:ui-marker="enumerate" />
+          </filter>
+          <slices>
+            <column>[federated.brand_daily].[none:Calc_latest:nk]</column>
+          </slices>
+          <aggregation value="true" />
+        </view>
+        <style />
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Text" />
+            <encodings>
+              <text column="[federated.brand_daily].[sum:subscribers:qk]" />
+              <text column="[federated.brand_daily].[sum:total_views:qk]" />
+              <text column="[federated.brand_daily].[sum:video_count:qk]" />
+              <text column="[federated.brand_daily].[sum:total_views_gained:qk]" />
+            </encodings>
+          </pane>
+        </panes>
+        <rows />
+        <cols>[federated.brand_daily].[none:brand:nk]</cols>
+      </table>
+    </worksheet>
+    <worksheet name="P1 · Subscribers trend">
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="Parameters" name="Parameters" />
+            <datasource caption="Brand daily" name="federated.brand_daily" />
+          </datasources>
+          <datasource-dependencies datasource="Parameters">
+            <column caption="Channel" datatype="string" name="[Parameter 1]" param-domain-type="list" role="measure" type="nominal" value="&quot;Disney&quot;">
+              <calculation class="tableau" formula="&quot;Disney&quot;" />
+            </column>
+            <column caption="Moving window" datatype="string" name="[Parameter 2]" param-domain-type="list" role="measure" type="nominal" value="&quot;Last day&quot;">
+              <calculation class="tableau" formula="&quot;Last day&quot;" />
+            </column>
+          </datasource-dependencies>
+          <datasource-dependencies datasource="federated.brand_daily">
+            <column caption="Channel id" datatype="string" name="[channel_id]" role="dimension" type="nominal" />
+            <column caption="Channel" datatype="string" name="[brand]" role="dimension" type="nominal" />
+            <column caption="Snapshot date" datatype="date" name="[snapshot_date]" role="dimension" type="ordinal" />
+            <column caption="Subscribers (rounded)" datatype="integer" name="[subscribers]" role="measure" type="quantitative" />
+            <column caption="Subscribers gained" datatype="integer" name="[subscribers_gained]" role="measure" type="quantitative" />
+            <column caption="Total views" datatype="integer" name="[total_views]" role="measure" type="quantitative" />
+            <column caption="Views gained (channel)" datatype="integer" name="[total_views_gained]" role="measure" type="quantitative" />
+            <column caption="Public videos" datatype="integer" name="[video_count]" role="measure" type="quantitative" />
+            <column caption="Videos added (net)" datatype="integer" name="[videos_added]" role="measure" type="quantitative" />
+            <column caption="Days since prev snapshot" datatype="integer" name="[days_since_prev_snapshot]" role="measure" type="quantitative" />
+            <column caption="Tracked videos" datatype="integer" name="[tracked_videos]" role="measure" type="quantitative" />
+            <column caption="Views gained (tracked videos)" datatype="integer" name="[tracked_views_gained]" role="measure" type="quantitative" />
+            <column caption="Is selected channel" datatype="boolean" name="[Calc_is_selected]" role="dimension" type="nominal">
+              <calculation class="tableau" formula="[brand] = [Parameters].[Parameter 1]" />
+            </column>
+            <column caption="Is latest snapshot" datatype="boolean" name="[Calc_latest]" role="dimension" type="nominal">
+              <calculation class="tableau" formula="[snapshot_date] = {FIXED : MAX([snapshot_date])}" />
+            </column>
+            <column-instance column="[subscribers]" derivation="Sum" name="[sum:subscribers:qk]" pivot="key" type="quantitative" />
+            <column-instance column="[snapshot_date]" derivation="None" name="[none:snapshot_date:qk]" pivot="key" type="quantitative" />
+            <column-instance column="[Calc_is_selected]" derivation="None" name="[none:Calc_is_selected:nk]" pivot="key" type="nominal" />
+          </datasource-dependencies>
+          <filter class="categorical" column="[federated.brand_daily].[none:Calc_is_selected:nk]">
+            <groupfilter function="member" level="[none:Calc_is_selected:nk]" member="true" user:ui-domain="database" user:ui-enumeration="inclusive" user:ui-marker="enumerate" />
+          </filter>
+          <slices>
+            <column>[federated.brand_daily].[none:Calc_is_selected:nk]</column>
+          </slices>
+          <aggregation value="true" />
+        </view>
+        <style />
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Line" />
+          </pane>
+        </panes>
+        <rows>[federated.brand_daily].[sum:subscribers:qk]</rows>
+        <cols>[federated.brand_daily].[none:snapshot_date:qk]</cols>
+      </table>
+    </worksheet>
+    <worksheet name="P1 · Daily views gained">
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="Parameters" name="Parameters" />
+            <datasource caption="Brand daily" name="federated.brand_daily" />
+          </datasources>
+          <datasource-dependencies datasource="Parameters">
+            <column caption="Channel" datatype="string" name="[Parameter 1]" param-domain-type="list" role="measure" type="nominal" value="&quot;Disney&quot;">
+              <calculation class="tableau" formula="&quot;Disney&quot;" />
+            </column>
+            <column caption="Moving window" datatype="string" name="[Parameter 2]" param-domain-type="list" role="measure" type="nominal" value="&quot;Last day&quot;">
+              <calculation class="tableau" formula="&quot;Last day&quot;" />
+            </column>
+          </datasource-dependencies>
+          <datasource-dependencies datasource="federated.brand_daily">
+            <column caption="Channel id" datatype="string" name="[channel_id]" role="dimension" type="nominal" />
+            <column caption="Channel" datatype="string" name="[brand]" role="dimension" type="nominal" />
+            <column caption="Snapshot date" datatype="date" name="[snapshot_date]" role="dimension" type="ordinal" />
+            <column caption="Subscribers (rounded)" datatype="integer" name="[subscribers]" role="measure" type="quantitative" />
+            <column caption="Subscribers gained" datatype="integer" name="[subscribers_gained]" role="measure" type="quantitative" />
+            <column caption="Total views" datatype="integer" name="[total_views]" role="measure" type="quantitative" />
+            <column caption="Views gained (channel)" datatype="integer" name="[total_views_gained]" role="measure" type="quantitative" />
+            <column caption="Public videos" datatype="integer" name="[video_count]" role="measure" type="quantitative" />
+            <column caption="Videos added (net)" datatype="integer" name="[videos_added]" role="measure" type="quantitative" />
+            <column caption="Days since prev snapshot" datatype="integer" name="[days_since_prev_snapshot]" role="measure" type="quantitative" />
+            <column caption="Tracked videos" datatype="integer" name="[tracked_videos]" role="measure" type="quantitative" />
+            <column caption="Views gained (tracked videos)" datatype="integer" name="[tracked_views_gained]" role="measure" type="quantitative" />
+            <column caption="Is selected channel" datatype="boolean" name="[Calc_is_selected]" role="dimension" type="nominal">
+              <calculation class="tableau" formula="[brand] = [Parameters].[Parameter 1]" />
+            </column>
+            <column caption="Is latest snapshot" datatype="boolean" name="[Calc_latest]" role="dimension" type="nominal">
+              <calculation class="tableau" formula="[snapshot_date] = {FIXED : MAX([snapshot_date])}" />
+            </column>
+            <column-instance column="[total_views_gained]" derivation="Sum" name="[sum:total_views_gained:qk]" pivot="key" type="quantitative" />
+            <column-instance column="[snapshot_date]" derivation="None" name="[none:snapshot_date:ok]" pivot="key" type="ordinal" />
+            <column-instance column="[Calc_is_selected]" derivation="None" name="[none:Calc_is_selected:nk]" pivot="key" type="nominal" />
+          </datasource-dependencies>
+          <filter class="categorical" column="[federated.brand_daily].[none:Calc_is_selected:nk]">
+            <groupfilter function="member" level="[none:Calc_is_selected:nk]" member="true" user:ui-domain="database" user:ui-enumeration="inclusive" user:ui-marker="enumerate" />
+          </filter>
+          <slices>
+            <column>[federated.brand_daily].[none:Calc_is_selected:nk]</column>
+          </slices>
+          <aggregation value="true" />
+        </view>
+        <style />
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Bar" />
+          </pane>
+        </panes>
+        <rows>[federated.brand_daily].[sum:total_views_gained:qk]</rows>
+        <cols>[federated.brand_daily].[none:snapshot_date:ok]</cols>
+      </table>
+    </worksheet>
+    <worksheet name="P1 · Videos added">
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="Parameters" name="Parameters" />
+            <datasource caption="Brand daily" name="federated.brand_daily" />
+          </datasources>
+          <datasource-dependencies datasource="Parameters">
+            <column caption="Channel" datatype="string" name="[Parameter 1]" param-domain-type="list" role="measure" type="nominal" value="&quot;Disney&quot;">
+              <calculation class="tableau" formula="&quot;Disney&quot;" />
+            </column>
+            <column caption="Moving window" datatype="string" name="[Parameter 2]" param-domain-type="list" role="measure" type="nominal" value="&quot;Last day&quot;">
+              <calculation class="tableau" formula="&quot;Last day&quot;" />
+            </column>
+          </datasource-dependencies>
+          <datasource-dependencies datasource="federated.brand_daily">
+            <column caption="Channel id" datatype="string" name="[channel_id]" role="dimension" type="nominal" />
+            <column caption="Channel" datatype="string" name="[brand]" role="dimension" type="nominal" />
+            <column caption="Snapshot date" datatype="date" name="[snapshot_date]" role="dimension" type="ordinal" />
+            <column caption="Subscribers (rounded)" datatype="integer" name="[subscribers]" role="measure" type="quantitative" />
+            <column caption="Subscribers gained" datatype="integer" name="[subscribers_gained]" role="measure" type="quantitative" />
+            <column caption="Total views" datatype="integer" name="[total_views]" role="measure" type="quantitative" />
+            <column caption="Views gained (channel)" datatype="integer" name="[total_views_gained]" role="measure" type="quantitative" />
+            <column caption="Public videos" datatype="integer" name="[video_count]" role="measure" type="quantitative" />
+            <column caption="Videos added (net)" datatype="integer" name="[videos_added]" role="measure" type="quantitative" />
+            <column caption="Days since prev snapshot" datatype="integer" name="[days_since_prev_snapshot]" role="measure" type="quantitative" />
+            <column caption="Tracked videos" datatype="integer" name="[tracked_videos]" role="measure" type="quantitative" />
+            <column caption="Views gained (tracked videos)" datatype="integer" name="[tracked_views_gained]" role="measure" type="quantitative" />
+            <column caption="Is selected channel" datatype="boolean" name="[Calc_is_selected]" role="dimension" type="nominal">
+              <calculation class="tableau" formula="[brand] = [Parameters].[Parameter 1]" />
+            </column>
+            <column caption="Is latest snapshot" datatype="boolean" name="[Calc_latest]" role="dimension" type="nominal">
+              <calculation class="tableau" formula="[snapshot_date] = {FIXED : MAX([snapshot_date])}" />
+            </column>
+            <column-instance column="[videos_added]" derivation="Sum" name="[sum:videos_added:qk]" pivot="key" type="quantitative" />
+            <column-instance column="[snapshot_date]" derivation="None" name="[none:snapshot_date:ok]" pivot="key" type="ordinal" />
+            <column-instance column="[Calc_is_selected]" derivation="None" name="[none:Calc_is_selected:nk]" pivot="key" type="nominal" />
+          </datasource-dependencies>
+          <filter class="categorical" column="[federated.brand_daily].[none:Calc_is_selected:nk]">
+            <groupfilter function="member" level="[none:Calc_is_selected:nk]" member="true" user:ui-domain="database" user:ui-enumeration="inclusive" user:ui-marker="enumerate" />
+          </filter>
+          <slices>
+            <column>[federated.brand_daily].[none:Calc_is_selected:nk]</column>
+          </slices>
+          <aggregation value="true" />
+        </view>
+        <style />
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Bar" />
+          </pane>
+        </panes>
+        <rows>[federated.brand_daily].[sum:videos_added:qk]</rows>
+        <cols>[federated.brand_daily].[none:snapshot_date:ok]</cols>
+      </table>
+    </worksheet>
+    <worksheet name="P2 · Day-7 views by video">
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="Parameters" name="Parameters" />
+            <datasource caption="Release performance" name="federated.release" />
+          </datasources>
+          <datasource-dependencies datasource="Parameters">
+            <column caption="Channel" datatype="string" name="[Parameter 1]" param-domain-type="list" role="measure" type="nominal" value="&quot;Disney&quot;">
+              <calculation class="tableau" formula="&quot;Disney&quot;" />
+            </column>
+            <column caption="Moving window" datatype="string" name="[Parameter 2]" param-domain-type="list" role="measure" type="nominal" value="&quot;Last day&quot;">
+              <calculation class="tableau" formula="&quot;Last day&quot;" />
+            </column>
+          </datasource-dependencies>
+          <datasource-dependencies datasource="federated.release">
+            <column caption="Video id" datatype="string" name="[video_id]" role="dimension" type="nominal" />
+            <column caption="Channel id" datatype="string" name="[channel_id]" role="dimension" type="nominal" />
+            <column caption="Channel" datatype="string" name="[brand]" role="dimension" type="nominal" />
+            <column caption="Title" datatype="string" name="[title]" role="dimension" type="nominal" />
+            <column caption="Content type" datatype="string" name="[content_type]" role="dimension" type="nominal" />
+            <column caption="Format" datatype="string" name="[format]" role="dimension" type="nominal" />
+            <column caption="Published at utc" datatype="datetime" name="[published_at_utc]" role="dimension" type="ordinal" />
+            <column caption="Published date utc" datatype="date" name="[published_date_utc]" role="dimension" type="ordinal" />
+            <column caption="Views at day 1" datatype="integer" name="[views_day_1]" role="measure" type="quantitative" />
+            <column caption="Views at day 3" datatype="integer" name="[views_day_3]" role="measure" type="quantitative" />
+            <column caption="Views at day 7" datatype="integer" name="[views_day_7]" role="measure" type="quantitative" />
+            <column caption="Views at day 14" datatype="integer" name="[views_day_14]" role="measure" type="quantitative" />
+            <column caption="Views at day 28" datatype="integer" name="[views_day_28]" role="measure" type="quantitative" />
+            <column caption="Age hours day 7" datatype="real" name="[age_hours_day_7]" role="measure" type="quantitative" />
+            <column caption="Views (lifetime)" datatype="integer" name="[latest_views]" role="measure" type="quantitative" />
+            <column caption="Latest days since publish" datatype="integer" name="[latest_days_since_publish]" role="measure" type="quantitative" />
+            <column caption="Rank day 7 in channel" datatype="integer" name="[rank_day_7_in_channel]" role="dimension" type="ordinal" />
+            <column caption="Is selected channel" datatype="boolean" name="[Calc_is_selected]" role="dimension" type="nominal">
+              <calculation class="tableau" formula="[brand] = [Parameters].[Parameter 1]" />
+            </column>
+            <column caption="Video link" datatype="string" name="[Calc_link]" role="dimension" type="nominal">
+              <calculation class="tableau" formula="&quot;https://www.youtube.com/watch?v=&quot; + [video_id]" />
+            </column>
+            <column caption="Has day-7 value" datatype="boolean" name="[Calc_has_d7]" role="dimension" type="nominal">
+              <calculation class="tableau" formula="NOT ISNULL([views_day_7])" />
+            </column>
+            <column-instance column="[title]" derivation="None" name="[none:title:nk]" pivot="key" type="nominal" />
+            <column-instance column="[views_day_7]" derivation="Sum" name="[sum:views_day_7:qk]" pivot="key" type="quantitative" />
+            <column-instance column="[Calc_is_selected]" derivation="None" name="[none:Calc_is_selected:nk]" pivot="key" type="nominal" />
+            <column-instance column="[Calc_has_d7]" derivation="None" name="[none:Calc_has_d7:nk]" pivot="key" type="nominal" />
+            <column-instance column="[format]" derivation="None" name="[none:format:nk]" pivot="key" type="nominal" />
+            <column-instance column="[Calc_link]" derivation="None" name="[none:Calc_link:nk]" pivot="key" type="nominal" />
+            <column-instance column="[rank_day_7_in_channel]" derivation="Min" name="[min:rank_day_7_in_channel:qk]" pivot="key" type="quantitative" />
+          </datasource-dependencies>
+          <filter class="categorical" column="[federated.release].[none:Calc_is_selected:nk]">
+            <groupfilter function="member" level="[none:Calc_is_selected:nk]" member="true" user:ui-domain="database" user:ui-enumeration="inclusive" user:ui-marker="enumerate" />
+          </filter>
+          <filter class="categorical" column="[federated.release].[none:Calc_has_d7:nk]">
+            <groupfilter function="member" level="[none:Calc_has_d7:nk]" member="true" user:ui-domain="database" user:ui-enumeration="inclusive" user:ui-marker="enumerate" />
+          </filter>
+          <sort class="computed" column="[federated.release].[none:title:nk]" direction="ASC" using="[federated.release].[min:rank_day_7_in_channel:qk]" />
+          <slices>
+            <column>[federated.release].[none:Calc_is_selected:nk]</column>
+            <column>[federated.release].[none:Calc_has_d7:nk]</column>
+          </slices>
+          <aggregation value="true" />
+        </view>
+        <style>
+          <style-rule element="mark">
+            <encoding attr="color" field="[federated.release].[none:format:nk]" type="palette">
+              <map to="#257de0">
+                <bucket>"Long-form"</bucket>
+              </map>
+              <map to="#f47230">
+                <bucket>"Short"</bucket>
+              </map>
+            </encoding>
+          </style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Bar" />
+            <encodings>
+              <color column="[federated.release].[none:format:nk]" />
+              <lod column="[federated.release].[none:Calc_link:nk]" />
+            </encodings>
+          </pane>
+        </panes>
+        <rows>[federated.release].[none:title:nk]</rows>
+        <cols>[federated.release].[sum:views_day_7:qk]</cols>
+      </table>
+    </worksheet>
+    <worksheet name="P2 · Release table">
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="Parameters" name="Parameters" />
+            <datasource caption="Release performance" name="federated.release" />
+          </datasources>
+          <datasource-dependencies datasource="Parameters">
+            <column caption="Channel" datatype="string" name="[Parameter 1]" param-domain-type="list" role="measure" type="nominal" value="&quot;Disney&quot;">
+              <calculation class="tableau" formula="&quot;Disney&quot;" />
+            </column>
+            <column caption="Moving window" datatype="string" name="[Parameter 2]" param-domain-type="list" role="measure" type="nominal" value="&quot;Last day&quot;">
+              <calculation class="tableau" formula="&quot;Last day&quot;" />
+            </column>
+          </datasource-dependencies>
+          <datasource-dependencies datasource="federated.release">
+            <column caption="Video id" datatype="string" name="[video_id]" role="dimension" type="nominal" />
+            <column caption="Channel id" datatype="string" name="[channel_id]" role="dimension" type="nominal" />
+            <column caption="Channel" datatype="string" name="[brand]" role="dimension" type="nominal" />
+            <column caption="Title" datatype="string" name="[title]" role="dimension" type="nominal" />
+            <column caption="Content type" datatype="string" name="[content_type]" role="dimension" type="nominal" />
+            <column caption="Format" datatype="string" name="[format]" role="dimension" type="nominal" />
+            <column caption="Published at utc" datatype="datetime" name="[published_at_utc]" role="dimension" type="ordinal" />
+            <column caption="Published date utc" datatype="date" name="[published_date_utc]" role="dimension" type="ordinal" />
+            <column caption="Views at day 1" datatype="integer" name="[views_day_1]" role="measure" type="quantitative" />
+            <column caption="Views at day 3" datatype="integer" name="[views_day_3]" role="measure" type="quantitative" />
+            <column caption="Views at day 7" datatype="integer" name="[views_day_7]" role="measure" type="quantitative" />
+            <column caption="Views at day 14" datatype="integer" name="[views_day_14]" role="measure" type="quantitative" />
+            <column caption="Views at day 28" datatype="integer" name="[views_day_28]" role="measure" type="quantitative" />
+            <column caption="Age hours day 7" datatype="real" name="[age_hours_day_7]" role="measure" type="quantitative" />
+            <column caption="Views (lifetime)" datatype="integer" name="[latest_views]" role="measure" type="quantitative" />
+            <column caption="Latest days since publish" datatype="integer" name="[latest_days_since_publish]" role="measure" type="quantitative" />
+            <column caption="Rank day 7 in channel" datatype="integer" name="[rank_day_7_in_channel]" role="dimension" type="ordinal" />
+            <column caption="Is selected channel" datatype="boolean" name="[Calc_is_selected]" role="dimension" type="nominal">
+              <calculation class="tableau" formula="[brand] = [Parameters].[Parameter 1]" />
+            </column>
+            <column caption="Video link" datatype="string" name="[Calc_link]" role="dimension" type="nominal">
+              <calculation class="tableau" formula="&quot;https://www.youtube.com/watch?v=&quot; + [video_id]" />
+            </column>
+            <column caption="Has day-7 value" datatype="boolean" name="[Calc_has_d7]" role="dimension" type="nominal">
+              <calculation class="tableau" formula="NOT ISNULL([views_day_7])" />
+            </column>
+            <column-instance column="[title]" derivation="None" name="[none:title:nk]" pivot="key" type="nominal" />
+            <column-instance column="[content_type]" derivation="None" name="[none:content_type:nk]" pivot="key" type="nominal" />
+            <column-instance column="[published_date_utc]" derivation="None" name="[none:published_date_utc:ok]" pivot="key" type="ordinal" />
+            <column-instance column="[Calc_is_selected]" derivation="None" name="[none:Calc_is_selected:nk]" pivot="key" type="nominal" />
+            <column-instance column="[views_day_1]" derivation="Sum" name="[sum:views_day_1:qk]" pivot="key" type="quantitative" />
+            <column-instance column="[views_day_7]" derivation="Sum" name="[sum:views_day_7:qk]" pivot="key" type="quantitative" />
+            <column-instance column="[latest_views]" derivation="Sum" name="[sum:latest_views:qk]" pivot="key" type="quantitative" />
+          </datasource-dependencies>
+          <filter class="categorical" column="[federated.release].[none:Calc_is_selected:nk]">
+            <groupfilter function="member" level="[none:Calc_is_selected:nk]" member="true" user:ui-domain="database" user:ui-enumeration="inclusive" user:ui-marker="enumerate" />
+          </filter>
+          <slices>
+            <column>[federated.release].[none:Calc_is_selected:nk]</column>
+          </slices>
+          <aggregation value="true" />
+        </view>
+        <style />
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Text" />
+            <encodings>
+              <text column="[federated.release].[sum:views_day_1:qk]" />
+              <text column="[federated.release].[sum:views_day_7:qk]" />
+              <text column="[federated.release].[sum:latest_views:qk]" />
+            </encodings>
+          </pane>
+        </panes>
+        <rows>[federated.release].[none:title:nk] / [federated.release].[none:content_type:nk] / [federated.release].[none:published_date_utc:ok]</rows>
+        <cols />
+      </table>
+    </worksheet>
+    <worksheet name="P3 · Shorts vs long-form">
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="Parameters" name="Parameters" />
+            <datasource caption="Format performance" name="federated.format" />
+          </datasources>
+          <datasource-dependencies datasource="Parameters">
+            <column caption="Channel" datatype="string" name="[Parameter 1]" param-domain-type="list" role="measure" type="nominal" value="&quot;Disney&quot;">
+              <calculation class="tableau" formula="&quot;Disney&quot;" />
+            </column>
+            <column caption="Moving window" datatype="string" name="[Parameter 2]" param-domain-type="list" role="measure" type="nominal" value="&quot;Last day&quot;">
+              <calculation class="tableau" formula="&quot;Last day&quot;" />
+            </column>
+          </datasource-dependencies>
+          <datasource-dependencies datasource="federated.format">
+            <column caption="Channel id" datatype="string" name="[channel_id]" role="dimension" type="nominal" />
+            <column caption="Channel" datatype="string" name="[brand]" role="dimension" type="nominal" />
+            <column caption="Format" datatype="string" name="[format]" role="dimension" type="nominal" />
+            <column caption="Videos (n)" datatype="integer" name="[n_videos]" role="measure" type="quantitative" />
+            <column caption="Sum views" datatype="integer" name="[sum_views]" role="measure" type="quantitative" />
+            <column caption="Avg views" datatype="real" name="[avg_views]" role="measure" type="quantitative" />
+            <column caption="Median views" datatype="real" name="[median_views]" role="measure" type="quantitative" />
+            <column caption="N with day 7" datatype="integer" name="[n_with_day_7]" role="measure" type="quantitative" />
+            <column caption="Sum views day 7" datatype="integer" name="[sum_views_day_7]" role="measure" type="quantitative" />
+            <column caption="Avg views day 7" datatype="real" name="[avg_views_day_7]" role="measure" type="quantitative" />
+            <column caption="Avg duration sec" datatype="real" name="[avg_duration_sec]" role="measure" type="quantitative" />
+            <column caption="Is selected channel" datatype="boolean" name="[Calc_is_selected]" role="dimension" type="nominal">
+              <calculation class="tableau" formula="[brand] = [Parameters].[Parameter 1]" />
+            </column>
+            <column caption="Avg views" datatype="real" name="[Calc_avg_views]" role="measure" type="quantitative">
+              <calculation class="tableau" formula="SUM([sum_views]) / SUM([n_videos])" />
+            </column>
+            <column caption="Avg views at day 7" datatype="real" name="[Calc_avg_d7]" role="measure" type="quantitative">
+              <calculation class="tableau" formula="SUM([sum_views_day_7]) / SUM([n_with_day_7])" />
+            </column>
+            <column-instance column="[format]" derivation="None" name="[none:format:nk]" pivot="key" type="nominal" />
+            <column-instance column="[Calc_avg_views]" derivation="User" name="[usr:Calc_avg_views:qk]" pivot="key" type="quantitative" />
+            <column-instance column="[Calc_is_selected]" derivation="None" name="[none:Calc_is_selected:nk]" pivot="key" type="nominal" />
+            <column-instance column="[n_videos]" derivation="Sum" name="[sum:n_videos:qk]" pivot="key" type="quantitative" />
+          </datasource-dependencies>
+          <filter class="categorical" column="[federated.format].[none:Calc_is_selected:nk]">
+            <groupfilter function="member" level="[none:Calc_is_selected:nk]" member="true" user:ui-domain="database" user:ui-enumeration="inclusive" user:ui-marker="enumerate" />
+          </filter>
+          <slices>
+            <column>[federated.format].[none:Calc_is_selected:nk]</column>
+          </slices>
+          <aggregation value="true" />
+        </view>
+        <style>
+          <style-rule element="mark">
+            <encoding attr="color" field="[federated.format].[none:format:nk]" type="palette">
+              <map to="#257de0">
+                <bucket>"Long-form"</bucket>
+              </map>
+              <map to="#f47230">
+                <bucket>"Short"</bucket>
+              </map>
+            </encoding>
+          </style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Bar" />
+            <encodings>
+              <color column="[federated.format].[none:format:nk]" />
+              <text column="[federated.format].[sum:n_videos:qk]" />
+            </encodings>
+          </pane>
+        </panes>
+        <rows>[federated.format].[none:format:nk]</rows>
+        <cols>[federated.format].[usr:Calc_avg_views:qk]</cols>
+      </table>
+    </worksheet>
+    <worksheet name="P3 · Publish day × hour">
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="Parameters" name="Parameters" />
+            <datasource caption="Publish timing" name="federated.timing" />
+          </datasources>
+          <datasource-dependencies datasource="Parameters">
+            <column caption="Channel" datatype="string" name="[Parameter 1]" param-domain-type="list" role="measure" type="nominal" value="&quot;Disney&quot;">
+              <calculation class="tableau" formula="&quot;Disney&quot;" />
+            </column>
+            <column caption="Moving window" datatype="string" name="[Parameter 2]" param-domain-type="list" role="measure" type="nominal" value="&quot;Last day&quot;">
+              <calculation class="tableau" formula="&quot;Last day&quot;" />
+            </column>
+          </datasource-dependencies>
+          <datasource-dependencies datasource="federated.timing">
+            <column caption="Channel id" datatype="string" name="[channel_id]" role="dimension" type="nominal" />
+            <column caption="Channel" datatype="string" name="[brand]" role="dimension" type="nominal" />
+            <column caption="Format" datatype="string" name="[format]" role="dimension" type="nominal" />
+            <column caption="Day published (PT)" datatype="string" name="[publish_day_of_week_pt]" role="dimension" type="nominal" />
+            <column caption="Publish day of week num pt" datatype="integer" name="[publish_day_of_week_num_pt]" role="dimension" type="ordinal" />
+            <column caption="Hour published (PT)" datatype="integer" name="[publish_hour_pt]" role="dimension" type="ordinal" />
+            <column caption="Videos (n)" datatype="integer" name="[n_videos]" role="measure" type="quantitative" />
+            <column caption="Sum views" datatype="integer" name="[sum_views]" role="measure" type="quantitative" />
+            <column caption="Avg views" datatype="real" name="[avg_views]" role="measure" type="quantitative" />
+            <column caption="Median views" datatype="real" name="[median_views]" role="measure" type="quantitative" />
+            <column caption="N with day 7" datatype="integer" name="[n_with_day_7]" role="measure" type="quantitative" />
+            <column caption="Sum views day 7" datatype="integer" name="[sum_views_day_7]" role="measure" type="quantitative" />
+            <column caption="Avg views day 7" datatype="real" name="[avg_views_day_7]" role="measure" type="quantitative" />
+            <column caption="Is selected channel" datatype="boolean" name="[Calc_is_selected]" role="dimension" type="nominal">
+              <calculation class="tableau" formula="[brand] = [Parameters].[Parameter 1]" />
+            </column>
+            <column caption="Avg views" datatype="real" name="[Calc_avg_views]" role="measure" type="quantitative">
+              <calculation class="tableau" formula="SUM([sum_views]) / SUM([n_videos])" />
+            </column>
+            <column caption="Avg views at day 7" datatype="real" name="[Calc_avg_d7]" role="measure" type="quantitative">
+              <calculation class="tableau" formula="SUM([sum_views_day_7]) / SUM([n_with_day_7])" />
+            </column>
+            <column caption="Enough videos" datatype="boolean" name="[Calc_enough]" role="measure" type="nominal">
+              <calculation class="tableau" formula="SUM([n_videos]) &gt;= 3" />
+            </column>
+            <column-instance column="[format]" derivation="None" name="[none:format:nk]" pivot="key" type="nominal" />
+            <column-instance column="[publish_day_of_week_pt]" derivation="None" name="[none:publish_day_of_week_pt:nk]" pivot="key" type="nominal" />
+            <column-instance column="[publish_hour_pt]" derivation="None" name="[none:publish_hour_pt:ok]" pivot="key" type="ordinal" />
+            <column-instance column="[Calc_is_selected]" derivation="None" name="[none:Calc_is_selected:nk]" pivot="key" type="nominal" />
+            <column-instance column="[Calc_enough]" derivation="User" name="[usr:Calc_enough:nk]" pivot="key" type="nominal" />
+            <column-instance column="[Calc_avg_views]" derivation="User" name="[usr:Calc_avg_views:qk]" pivot="key" type="quantitative" />
+            <column-instance column="[publish_day_of_week_num_pt]" derivation="Min" name="[min:publish_day_of_week_num_pt:qk]" pivot="key" type="quantitative" />
+          </datasource-dependencies>
+          <filter class="categorical" column="[federated.timing].[none:Calc_is_selected:nk]">
+            <groupfilter function="member" level="[none:Calc_is_selected:nk]" member="true" user:ui-domain="database" user:ui-enumeration="inclusive" user:ui-marker="enumerate" />
+          </filter>
+          <filter class="categorical" column="[federated.timing].[usr:Calc_enough:nk]">
+            <groupfilter function="member" level="[usr:Calc_enough:nk]" member="true" user:ui-domain="database" user:ui-enumeration="inclusive" user:ui-marker="enumerate" />
+          </filter>
+          <sort class="computed" column="[federated.timing].[none:publish_day_of_week_pt:nk]" direction="ASC" using="[federated.timing].[min:publish_day_of_week_num_pt:qk]" />
+          <slices>
+            <column>[federated.timing].[none:Calc_is_selected:nk]</column>
+            <column>[federated.timing].[usr:Calc_enough:nk]</column>
+          </slices>
+          <aggregation value="true" />
+        </view>
+        <style>
+          <style-rule element="mark">
+            <encoding attr="color" field="[federated.timing].[usr:Calc_avg_views:qk]" palette="DYI Sequential Blue" type="interpolated" />
+          </style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Square" />
+            <encodings>
+              <color column="[federated.timing].[usr:Calc_avg_views:qk]" />
+            </encodings>
+          </pane>
+        </panes>
+        <rows>[federated.timing].[none:format:nk] / [federated.timing].[none:publish_day_of_week_pt:nk]</rows>
+        <cols>[federated.timing].[none:publish_hour_pt:ok]</cols>
+      </table>
+    </worksheet>
+    <worksheet name="P3 · Title features">
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="Parameters" name="Parameters" />
+            <datasource caption="Title features" name="federated.title" />
+          </datasources>
+          <datasource-dependencies datasource="Parameters">
+            <column caption="Channel" datatype="string" name="[Parameter 1]" param-domain-type="list" role="measure" type="nominal" value="&quot;Disney&quot;">
+              <calculation class="tableau" formula="&quot;Disney&quot;" />
+            </column>
+            <column caption="Moving window" datatype="string" name="[Parameter 2]" param-domain-type="list" role="measure" type="nominal" value="&quot;Last day&quot;">
+              <calculation class="tableau" formula="&quot;Last day&quot;" />
+            </column>
+          </datasource-dependencies>
+          <datasource-dependencies datasource="federated.title">
+            <column caption="Channel id" datatype="string" name="[channel_id]" role="dimension" type="nominal" />
+            <column caption="Channel" datatype="string" name="[brand]" role="dimension" type="nominal" />
+            <column caption="Format" datatype="string" name="[format]" role="dimension" type="nominal" />
+            <column caption="Feature" datatype="string" name="[feature]" role="dimension" type="nominal" />
+            <column caption="Feature value" datatype="string" name="[feature_value]" role="dimension" type="nominal" />
+            <column caption="Videos (n)" datatype="integer" name="[n_videos]" role="measure" type="quantitative" />
+            <column caption="Sum views" datatype="integer" name="[sum_views]" role="measure" type="quantitative" />
+            <column caption="Avg views" datatype="real" name="[avg_views]" role="measure" type="quantitative" />
+            <column caption="Median views" datatype="real" name="[median_views]" role="measure" type="quantitative" />
+            <column caption="N with day 7" datatype="integer" name="[n_with_day_7]" role="measure" type="quantitative" />
+            <column caption="Sum views day 7" datatype="integer" name="[sum_views_day_7]" role="measure" type="quantitative" />
+            <column caption="Avg views day 7" datatype="real" name="[avg_views_day_7]" role="measure" type="quantitative" />
+            <column caption="Is selected channel" datatype="boolean" name="[Calc_is_selected]" role="dimension" type="nominal">
+              <calculation class="tableau" formula="[brand] = [Parameters].[Parameter 1]" />
+            </column>
+            <column caption="Avg views" datatype="real" name="[Calc_avg_views]" role="measure" type="quantitative">
+              <calculation class="tableau" formula="SUM([sum_views]) / SUM([n_videos])" />
+            </column>
+            <column caption="Avg views at day 7" datatype="real" name="[Calc_avg_d7]" role="measure" type="quantitative">
+              <calculation class="tableau" formula="SUM([sum_views_day_7]) / SUM([n_with_day_7])" />
+            </column>
+            <column-instance column="[feature]" derivation="None" name="[none:feature:nk]" pivot="key" type="nominal" />
+            <column-instance column="[feature_value]" derivation="None" name="[none:feature_value:nk]" pivot="key" type="nominal" />
+            <column-instance column="[format]" derivation="None" name="[none:format:nk]" pivot="key" type="nominal" />
+            <column-instance column="[Calc_avg_views]" derivation="User" name="[usr:Calc_avg_views:qk]" pivot="key" type="quantitative" />
+            <column-instance column="[Calc_is_selected]" derivation="None" name="[none:Calc_is_selected:nk]" pivot="key" type="nominal" />
+          </datasource-dependencies>
+          <filter class="categorical" column="[federated.title].[none:Calc_is_selected:nk]">
+            <groupfilter function="member" level="[none:Calc_is_selected:nk]" member="true" user:ui-domain="database" user:ui-enumeration="inclusive" user:ui-marker="enumerate" />
+          </filter>
+          <slices>
+            <column>[federated.title].[none:Calc_is_selected:nk]</column>
+          </slices>
+          <aggregation value="true" />
+        </view>
+        <style>
+          <style-rule element="mark">
+            <encoding attr="color" field="[federated.title].[none:format:nk]" type="palette">
+              <map to="#257de0">
+                <bucket>"Long-form"</bucket>
+              </map>
+              <map to="#f47230">
+                <bucket>"Short"</bucket>
+              </map>
+            </encoding>
+          </style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Bar" />
+            <encodings>
+              <color column="[federated.title].[none:format:nk]" />
+            </encodings>
+          </pane>
+        </panes>
+        <rows>[federated.title].[none:feature:nk] / [federated.title].[none:feature_value:nk]</rows>
+        <cols>[federated.title].[none:format:nk] / [federated.title].[usr:Calc_avg_views:qk]</cols>
+      </table>
+    </worksheet>
+    <worksheet name="P4 · KPI: views gained">
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="Parameters" name="Parameters" />
+            <datasource caption="Brand daily" name="federated.brand_daily" />
+          </datasources>
+          <datasource-dependencies datasource="Parameters">
+            <column caption="Channel" datatype="string" name="[Parameter 1]" param-domain-type="list" role="measure" type="nominal" value="&quot;Disney&quot;">
+              <calculation class="tableau" formula="&quot;Disney&quot;" />
+            </column>
+            <column caption="Moving window" datatype="string" name="[Parameter 2]" param-domain-type="list" role="measure" type="nominal" value="&quot;Last day&quot;">
+              <calculation class="tableau" formula="&quot;Last day&quot;" />
+            </column>
+          </datasource-dependencies>
+          <datasource-dependencies datasource="federated.brand_daily">
+            <column caption="Channel id" datatype="string" name="[channel_id]" role="dimension" type="nominal" />
+            <column caption="Channel" datatype="string" name="[brand]" role="dimension" type="nominal" />
+            <column caption="Snapshot date" datatype="date" name="[snapshot_date]" role="dimension" type="ordinal" />
+            <column caption="Subscribers (rounded)" datatype="integer" name="[subscribers]" role="measure" type="quantitative" />
+            <column caption="Subscribers gained" datatype="integer" name="[subscribers_gained]" role="measure" type="quantitative" />
+            <column caption="Total views" datatype="integer" name="[total_views]" role="measure" type="quantitative" />
+            <column caption="Views gained (channel)" datatype="integer" name="[total_views_gained]" role="measure" type="quantitative" />
+            <column caption="Public videos" datatype="integer" name="[video_count]" role="measure" type="quantitative" />
+            <column caption="Videos added (net)" datatype="integer" name="[videos_added]" role="measure" type="quantitative" />
+            <column caption="Days since prev snapshot" datatype="integer" name="[days_since_prev_snapshot]" role="measure" type="quantitative" />
+            <column caption="Tracked videos" datatype="integer" name="[tracked_videos]" role="measure" type="quantitative" />
+            <column caption="Views gained (tracked videos)" datatype="integer" name="[tracked_views_gained]" role="measure" type="quantitative" />
+            <column caption="Is selected channel" datatype="boolean" name="[Calc_is_selected]" role="dimension" type="nominal">
+              <calculation class="tableau" formula="[brand] = [Parameters].[Parameter 1]" />
+            </column>
+            <column caption="Is latest snapshot" datatype="boolean" name="[Calc_latest]" role="dimension" type="nominal">
+              <calculation class="tableau" formula="[snapshot_date] = {FIXED : MAX([snapshot_date])}" />
+            </column>
+            <column-instance column="[Calc_is_selected]" derivation="None" name="[none:Calc_is_selected:nk]" pivot="key" type="nominal" />
+            <column-instance column="[Calc_latest]" derivation="None" name="[none:Calc_latest:nk]" pivot="key" type="nominal" />
+            <column-instance column="[total_views_gained]" derivation="Sum" name="[sum:total_views_gained:qk]" pivot="key" type="quantitative" />
+            <column-instance column="[tracked_views_gained]" derivation="Sum" name="[sum:tracked_views_gained:qk]" pivot="key" type="quantitative" />
+          </datasource-dependencies>
+          <filter class="categorical" column="[federated.brand_daily].[none:Calc_is_selected:nk]">
+            <groupfilter function="member" level="[none:Calc_is_selected:nk]" member="true" user:ui-domain="database" user:ui-enumeration="inclusive" user:ui-marker="enumerate" />
+          </filter>
+          <filter class="categorical" column="[federated.brand_daily].[none:Calc_latest:nk]">
+            <groupfilter function="member" level="[none:Calc_latest:nk]" member="true" user:ui-domain="database" user:ui-enumeration="inclusive" user:ui-marker="enumerate" />
+          </filter>
+          <slices>
+            <column>[federated.brand_daily].[none:Calc_is_selected:nk]</column>
+            <column>[federated.brand_daily].[none:Calc_latest:nk]</column>
+          </slices>
+          <aggregation value="true" />
+        </view>
+        <style />
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Text" />
+            <encodings>
+              <text column="[federated.brand_daily].[sum:total_views_gained:qk]" />
+              <text column="[federated.brand_daily].[sum:tracked_views_gained:qk]" />
+            </encodings>
+          </pane>
+        </panes>
+        <rows />
+        <cols />
+      </table>
+    </worksheet>
+    <worksheet name="P4 · Top movers">
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="Parameters" name="Parameters" />
+            <datasource caption="Video movers" name="federated.movers" />
+          </datasources>
+          <datasource-dependencies datasource="Parameters">
+            <column caption="Channel" datatype="string" name="[Parameter 1]" param-domain-type="list" role="measure" type="nominal" value="&quot;Disney&quot;">
+              <calculation class="tableau" formula="&quot;Disney&quot;" />
+            </column>
+            <column caption="Moving window" datatype="string" name="[Parameter 2]" param-domain-type="list" role="measure" type="nominal" value="&quot;Last day&quot;">
+              <calculation class="tableau" formula="&quot;Last day&quot;" />
+            </column>
+          </datasource-dependencies>
+          <datasource-dependencies datasource="federated.movers">
+            <column caption="Video id" datatype="string" name="[video_id]" role="dimension" type="nominal" />
+            <column caption="Channel id" datatype="string" name="[channel_id]" role="dimension" type="nominal" />
+            <column caption="Channel" datatype="string" name="[brand]" role="dimension" type="nominal" />
+            <column caption="Title" datatype="string" name="[title]" role="dimension" type="nominal" />
+            <column caption="Content type" datatype="string" name="[content_type]" role="dimension" type="nominal" />
+            <column caption="Format" datatype="string" name="[format]" role="dimension" type="nominal" />
+            <column caption="Published date utc" datatype="date" name="[published_date_utc]" role="dimension" type="ordinal" />
+            <column caption="As of date" datatype="date" name="[as_of_date]" role="dimension" type="ordinal" />
+            <column caption="Segment" datatype="string" name="[segment]" role="dimension" type="nominal" />
+            <column caption="Days since publish" datatype="integer" name="[days_since_publish]" role="measure" type="quantitative" />
+            <column caption="Views (lifetime)" datatype="integer" name="[latest_views]" role="measure" type="quantitative" />
+            <column caption="Views gained (last day)" datatype="integer" name="[views_gained_last_day]" role="measure" type="quantitative" />
+            <column caption="Last day span days" datatype="integer" name="[last_day_span_days]" role="measure" type="quantitative" />
+            <column caption="Views gained (last 7 days)" datatype="integer" name="[views_gained_7d]" role="measure" type="quantitative" />
+            <column caption="Days covered 7d" datatype="integer" name="[days_covered_7d]" role="measure" type="quantitative" />
+            <column caption="Avg daily views (last 7 days)" datatype="real" name="[avg_daily_views_7d]" role="measure" type="quantitative" />
+            <column caption="Rank last day in channel" datatype="integer" name="[rank_last_day_in_channel]" role="dimension" type="ordinal" />
+            <column caption="Rank 7d in channel" datatype="integer" name="[rank_7d_in_channel]" role="dimension" type="ordinal" />
+            <column caption="Is selected channel" datatype="boolean" name="[Calc_is_selected]" role="dimension" type="nominal">
+              <calculation class="tableau" formula="[brand] = [Parameters].[Parameter 1]" />
+            </column>
+            <column caption="Video link" datatype="string" name="[Calc_link]" role="dimension" type="nominal">
+              <calculation class="tableau" formula="&quot;https://www.youtube.com/watch?v=&quot; + [video_id]" />
+            </column>
+            <column caption="Views gained (window)" datatype="integer" name="[Calc_win_views]" role="measure" type="quantitative">
+              <calculation class="tableau" formula="IF [Parameters].[Parameter 2] = &quot;Last day&quot; THEN [views_gained_last_day] ELSE [views_gained_7d] END" />
+            </column>
+            <column caption="Rank in channel (window)" datatype="integer" name="[Calc_win_rank]" role="dimension" type="ordinal">
+              <calculation class="tableau" formula="IF [Parameters].[Parameter 2] = &quot;Last day&quot; THEN [rank_last_day_in_channel] ELSE [rank_7d_in_channel] END" />
+            </column>
+            <column caption="Is top 15" datatype="boolean" name="[Calc_top15]" role="dimension" type="nominal">
+              <calculation class="tableau" formula="(IF [Parameters].[Parameter 2] = &quot;Last day&quot; THEN [rank_last_day_in_channel] ELSE [rank_7d_in_channel] END) &lt;= 15" />
+            </column>
+            <column-instance column="[title]" derivation="None" name="[none:title:nk]" pivot="key" type="nominal" />
+            <column-instance column="[Calc_win_views]" derivation="Sum" name="[sum:Calc_win_views:qk]" pivot="key" type="quantitative" />
+            <column-instance column="[Calc_is_selected]" derivation="None" name="[none:Calc_is_selected:nk]" pivot="key" type="nominal" />
+            <column-instance column="[Calc_top15]" derivation="None" name="[none:Calc_top15:nk]" pivot="key" type="nominal" />
+            <column-instance column="[segment]" derivation="None" name="[none:segment:nk]" pivot="key" type="nominal" />
+            <column-instance column="[Calc_link]" derivation="None" name="[none:Calc_link:nk]" pivot="key" type="nominal" />
+            <column-instance column="[Calc_win_rank]" derivation="Min" name="[min:Calc_win_rank:qk]" pivot="key" type="quantitative" />
+          </datasource-dependencies>
+          <filter class="categorical" column="[federated.movers].[none:Calc_is_selected:nk]">
+            <groupfilter function="member" level="[none:Calc_is_selected:nk]" member="true" user:ui-domain="database" user:ui-enumeration="inclusive" user:ui-marker="enumerate" />
+          </filter>
+          <filter class="categorical" column="[federated.movers].[none:Calc_top15:nk]">
+            <groupfilter function="member" level="[none:Calc_top15:nk]" member="true" user:ui-domain="database" user:ui-enumeration="inclusive" user:ui-marker="enumerate" />
+          </filter>
+          <sort class="computed" column="[federated.movers].[none:title:nk]" direction="ASC" using="[federated.movers].[min:Calc_win_rank:qk]" />
+          <slices>
+            <column>[federated.movers].[none:Calc_is_selected:nk]</column>
+            <column>[federated.movers].[none:Calc_top15:nk]</column>
+          </slices>
+          <aggregation value="true" />
+        </view>
+        <style>
+          <style-rule element="mark">
+            <encoding attr="color" field="[federated.movers].[none:segment:nk]" type="palette">
+              <map to="#257de0">
+                <bucket>"New release (0-30 days)"</bucket>
+              </map>
+              <map to="#f47230">
+                <bucket>"All-time top 50"</bucket>
+              </map>
+              <map to="#00b894">
+                <bucket>"Other recent (31-365 days)"</bucket>
+              </map>
+              <map to="#b4b4b4">
+                <bucket>"Untracked older catalog"</bucket>
+              </map>
+            </encoding>
+          </style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Bar" />
+            <encodings>
+              <color column="[federated.movers].[none:segment:nk]" />
+              <lod column="[federated.movers].[none:Calc_link:nk]" />
+            </encodings>
+          </pane>
+        </panes>
+        <rows>[federated.movers].[none:title:nk]</rows>
+        <cols>[federated.movers].[sum:Calc_win_views:qk]</cols>
+      </table>
+    </worksheet>
+    <worksheet name="P4 · Where views come from">
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="Parameters" name="Parameters" />
+            <datasource caption="Channel views split" name="federated.split" />
+          </datasources>
+          <datasource-dependencies datasource="Parameters">
+            <column caption="Channel" datatype="string" name="[Parameter 1]" param-domain-type="list" role="measure" type="nominal" value="&quot;Disney&quot;">
+              <calculation class="tableau" formula="&quot;Disney&quot;" />
+            </column>
+            <column caption="Moving window" datatype="string" name="[Parameter 2]" param-domain-type="list" role="measure" type="nominal" value="&quot;Last day&quot;">
+              <calculation class="tableau" formula="&quot;Last day&quot;" />
+            </column>
+          </datasource-dependencies>
+          <datasource-dependencies datasource="federated.split">
+            <column caption="Channel id" datatype="string" name="[channel_id]" role="dimension" type="nominal" />
+            <column caption="Channel" datatype="string" name="[brand]" role="dimension" type="nominal" />
+            <column caption="Snapshot date" datatype="date" name="[snapshot_date]" role="dimension" type="ordinal" />
+            <column caption="Days since prev snapshot" datatype="integer" name="[days_since_prev_snapshot]" role="measure" type="quantitative" />
+            <column caption="Segment" datatype="string" name="[segment]" role="dimension" type="nominal" />
+            <column caption="Segment order" datatype="integer" name="[segment_order]" role="dimension" type="ordinal" />
+            <column caption="Videos (n)" datatype="integer" name="[n_videos]" role="measure" type="quantitative" />
+            <column caption="Views gained" datatype="integer" name="[views_gained]" role="measure" type="quantitative" />
+            <column caption="Is selected channel" datatype="boolean" name="[Calc_is_selected]" role="dimension" type="nominal">
+              <calculation class="tableau" formula="[brand] = [Parameters].[Parameter 1]" />
+            </column>
+            <column-instance column="[views_gained]" derivation="Sum" name="[sum:views_gained:qk]" pivot="key" type="quantitative" />
+            <column-instance column="[snapshot_date]" derivation="None" name="[none:snapshot_date:ok]" pivot="key" type="ordinal" />
+            <column-instance column="[Calc_is_selected]" derivation="None" name="[none:Calc_is_selected:nk]" pivot="key" type="nominal" />
+            <column-instance column="[segment]" derivation="None" name="[none:segment:nk]" pivot="key" type="nominal" />
+          </datasource-dependencies>
+          <filter class="categorical" column="[federated.split].[none:Calc_is_selected:nk]">
+            <groupfilter function="member" level="[none:Calc_is_selected:nk]" member="true" user:ui-domain="database" user:ui-enumeration="inclusive" user:ui-marker="enumerate" />
+          </filter>
+          <slices>
+            <column>[federated.split].[none:Calc_is_selected:nk]</column>
+          </slices>
+          <aggregation value="true" />
+        </view>
+        <style>
+          <style-rule element="mark">
+            <encoding attr="color" field="[federated.split].[none:segment:nk]" type="palette">
+              <map to="#257de0">
+                <bucket>"New release (0-30 days)"</bucket>
+              </map>
+              <map to="#f47230">
+                <bucket>"All-time top 50"</bucket>
+              </map>
+              <map to="#00b894">
+                <bucket>"Other recent (31-365 days)"</bucket>
+              </map>
+              <map to="#b4b4b4">
+                <bucket>"Untracked older catalog"</bucket>
+              </map>
+            </encoding>
+          </style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Bar" />
+            <encodings>
+              <color column="[federated.split].[none:segment:nk]" />
+            </encodings>
+          </pane>
+        </panes>
+        <rows>[federated.split].[sum:views_gained:qk]</rows>
+        <cols>[federated.split].[none:snapshot_date:ok]</cols>
+      </table>
+    </worksheet>
+    <worksheet name="P5 · KPI tiles">
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="Build" name="federated.build" />
+          </datasources>
+          <datasource-dependencies datasource="federated.build">
+            <column caption="Built at utc" datatype="datetime" name="[built_at_utc]" role="dimension" type="ordinal" />
+            <column caption="Snapshot days" datatype="integer" name="[snapshot_days]" role="measure" type="quantitative" />
+            <column caption="First snapshot" datatype="date" name="[first_snapshot]" role="dimension" type="ordinal" />
+            <column caption="Last snapshot" datatype="date" name="[last_snapshot]" role="dimension" type="ordinal" />
+            <column caption="Refresh or remove by" datatype="date" name="[refresh_or_remove_by]" role="dimension" type="ordinal" />
+            <column caption="Sql files" datatype="string" name="[sql_files]" role="dimension" type="nominal" />
+            <column caption="Days until refresh deadline" datatype="integer" name="[Calc_days_left]" role="measure" type="quantitative">
+              <calculation class="tableau" formula="DATEDIFF('day', TODAY(), [refresh_or_remove_by])" />
+            </column>
+            <column-instance column="[last_snapshot]" derivation="None" name="[none:last_snapshot:ok]" pivot="key" type="ordinal" />
+            <column-instance column="[snapshot_days]" derivation="Sum" name="[sum:snapshot_days:qk]" pivot="key" type="quantitative" />
+            <column-instance column="[refresh_or_remove_by]" derivation="None" name="[none:refresh_or_remove_by:ok]" pivot="key" type="ordinal" />
+            <column-instance column="[Calc_days_left]" derivation="Sum" name="[sum:Calc_days_left:qk]" pivot="key" type="quantitative" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style />
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Text" />
+            <encodings>
+              <text column="[federated.build].[none:last_snapshot:ok]" />
+              <text column="[federated.build].[sum:snapshot_days:qk]" />
+              <text column="[federated.build].[none:refresh_or_remove_by:ok]" />
+              <text column="[federated.build].[sum:Calc_days_left:qk]" />
+            </encodings>
+          </pane>
+        </panes>
+        <rows />
+        <cols />
+      </table>
+    </worksheet>
+    <worksheet name="P5 · Validation checks">
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="Validation" name="federated.validation" />
+          </datasources>
+          <datasource-dependencies datasource="federated.validation">
+            <column caption="Checked at utc" datatype="datetime" name="[checked_at_utc]" role="dimension" type="ordinal" />
+            <column caption="Check" datatype="string" name="[check]" role="dimension" type="nominal" />
+            <column caption="Status" datatype="string" name="[status]" role="dimension" type="nominal" />
+            <column caption="Detail" datatype="string" name="[detail]" role="dimension" type="nominal" />
+            <column caption="Status label" datatype="string" name="[Calc_status_label]" role="dimension" type="nominal">
+              <calculation class="tableau" formula="CASE [status] WHEN &quot;PASS&quot; THEN &quot;✓ Pass&quot; WHEN &quot;WARN&quot; THEN &quot;! Warn&quot; WHEN &quot;FAIL&quot; THEN &quot;✕ Fail&quot; END" />
+            </column>
+            <column-instance column="[Calc_status_label]" derivation="None" name="[none:Calc_status_label:nk]" pivot="key" type="nominal" />
+            <column-instance column="[check]" derivation="None" name="[none:check:nk]" pivot="key" type="nominal" />
+            <column-instance column="[status]" derivation="None" name="[none:status:nk]" pivot="key" type="nominal" />
+            <column-instance column="[detail]" derivation="None" name="[none:detail:nk]" pivot="key" type="nominal" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style>
+          <style-rule element="mark">
+            <encoding attr="color" field="[federated.validation].[none:status:nk]" type="palette">
+              <map to="#0aac23">
+                <bucket>"PASS"</bucket>
+              </map>
+              <map to="#fbb315">
+                <bucket>"WARN"</bucket>
+              </map>
+              <map to="#dc3c3d">
+                <bucket>"FAIL"</bucket>
+              </map>
+            </encoding>
+          </style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Text" />
+            <encodings>
+              <color column="[federated.validation].[none:status:nk]" />
+              <text column="[federated.validation].[none:detail:nk]" />
+            </encodings>
+          </pane>
+        </panes>
+        <rows>[federated.validation].[none:Calc_status_label:nk] / [federated.validation].[none:check:nk]</rows>
+        <cols />
+      </table>
+    </worksheet>
+    <worksheet name="P5 · Retention timeline">
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="Snapshot inventory" name="federated.inventory" />
+          </datasources>
+          <datasource-dependencies datasource="federated.inventory">
+            <column caption="Snapshot date" datatype="date" name="[snapshot_date]" role="dimension" type="ordinal" />
+            <column caption="Snapshot ts utc" datatype="datetime" name="[snapshot_ts_utc]" role="dimension" type="ordinal" />
+            <column caption="Channels" datatype="integer" name="[channels]" role="measure" type="quantitative" />
+            <column caption="Videos" datatype="integer" name="[videos]" role="measure" type="quantitative" />
+            <column caption="Delete on" datatype="date" name="[delete_on]" role="dimension" type="ordinal" />
+            <column caption="Days kept" datatype="integer" name="[Calc_days_stored]" role="measure" type="quantitative">
+              <calculation class="tableau" formula="DATEDIFF('day', [snapshot_date], [delete_on])" />
+            </column>
+            <column-instance column="[snapshot_date]" derivation="None" name="[none:snapshot_date:ok]" pivot="key" type="ordinal" />
+            <column-instance column="[snapshot_date]" derivation="None" name="[none:snapshot_date:qk]" pivot="key" type="quantitative" />
+            <column-instance column="[Calc_days_stored]" derivation="Sum" name="[sum:Calc_days_stored:qk]" pivot="key" type="quantitative" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style />
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Bar" />
+            <encodings>
+              <size column="[federated.inventory].[sum:Calc_days_stored:qk]" />
+            </encodings>
+          </pane>
+        </panes>
+        <rows>[federated.inventory].[none:snapshot_date:ok]</rows>
+        <cols>[federated.inventory].[none:snapshot_date:qk]</cols>
+      </table>
+    </worksheet>
+    <worksheet name="P5 · Quota per run">
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="Pipeline runs" name="federated.runs" />
+          </datasources>
+          <datasource-dependencies datasource="federated.runs">
+            <column caption="Source" datatype="string" name="[source]" role="dimension" type="nominal" />
+            <column caption="Run ts utc" datatype="datetime" name="[run_ts_utc]" role="dimension" type="ordinal" />
+            <column caption="Snapshot date" datatype="string" name="[snapshot_date]" role="dimension" type="nominal" />
+            <column caption="Mode" datatype="string" name="[mode]" role="dimension" type="nominal" />
+            <column caption="Lookback days" datatype="integer" name="[lookback_days]" role="dimension" type="ordinal" />
+            <column caption="Channels processed" datatype="integer" name="[channels_processed]" role="measure" type="quantitative" />
+            <column caption="Videos requested" datatype="integer" name="[videos_requested]" role="measure" type="quantitative" />
+            <column caption="Videos returned" datatype="integer" name="[videos_returned]" role="measure" type="quantitative" />
+            <column caption="Api calls" datatype="integer" name="[api_calls]" role="measure" type="quantitative" />
+            <column caption="Quota units used" datatype="integer" name="[quota_units_est]" role="measure" type="quantitative" />
+            <column caption="Purged days" datatype="integer" name="[purged_days]" role="measure" type="quantitative" />
+            <column caption="Error count" datatype="integer" name="[error_count]" role="measure" type="quantitative" />
+            <column caption="Errors" datatype="string" name="[errors]" role="dimension" type="nominal" />
+            <column caption="Ci run id" datatype="string" name="[ci_run_id]" role="dimension" type="nominal" />
+            <column caption="Daily quota limit" datatype="integer" name="[daily_quota_limit]" role="measure" type="quantitative" />
+            <column-instance column="[quota_units_est]" derivation="Sum" name="[sum:quota_units_est:qk]" pivot="key" type="quantitative" />
+            <column-instance column="[run_ts_utc]" derivation="None" name="[none:run_ts_utc:qk]" pivot="key" type="quantitative" />
+            <column-instance column="[source]" derivation="None" name="[none:source:nk]" pivot="key" type="nominal" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style>
+          <style-rule element="mark">
+            <encoding attr="color" field="[federated.runs].[none:source:nk]" type="palette">
+              <map to="#257de0">
+                <bucket>"cloud"</bucket>
+              </map>
+              <map to="#f47230">
+                <bucket>"local"</bucket>
+              </map>
+            </encoding>
+          </style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Bar" />
+            <encodings>
+              <color column="[federated.runs].[none:source:nk]" />
+            </encodings>
+          </pane>
+        </panes>
+        <rows>[federated.runs].[sum:quota_units_est:qk]</rows>
+        <cols>[federated.runs].[none:run_ts_utc:qk]</cols>
+      </table>
+    </worksheet>
+  </worksheets>
+  <dashboards>
+    <dashboard name="1. Portfolio overview">
+      <style />
+      <size maxheight="800" maxwidth="1200" minheight="800" minwidth="1200" sizing-mode="fixed" />
+      <datasources>
+        <datasource caption="Parameters" name="Parameters" />
+      </datasources>
+      <datasource-dependencies datasource="Parameters">
+        <column caption="Channel" datatype="string" name="[Parameter 1]" param-domain-type="list" role="measure" type="nominal" value="&quot;Disney&quot;">
+          <calculation class="tableau" formula="&quot;Disney&quot;" />
+        </column>
+        <column caption="Moving window" datatype="string" name="[Parameter 2]" param-domain-type="list" role="measure" type="nominal" value="&quot;Last day&quot;">
+          <calculation class="tableau" formula="&quot;Last day&quot;" />
+        </column>
+      </datasource-dependencies>
+      <zones>
+        <zone h="100000" id="1" type-v2="layout-basic" w="100000" x="0" y="0">
+          <zone h="9000" id="2" type-v2="text" w="45000" x="0" y="0">
+            <formatted-text>
+              <run fontcolor="#191919" fontsize="20" bold="true">Portfolio overview</run>
+            </formatted-text>
+          </zone>
+          <zone h="9000" id="3" mode="compact" param="[Parameters].[Parameter 1]" type-v2="paramctrl" w="20000" x="45000" y="0" />
+          <zone h="9000" id="4" name="Data as of" w="20000" x="80000" y="0" />
+          <zone h="28000" id="5" name="P1 · Channel tiles" w="100000" x="0" y="10000" />
+          <zone h="40000" id="6" name="P1 · Subscribers trend" w="50000" x="0" y="38000" />
+          <zone h="40000" id="7" name="P1 · Daily views gained" w="50000" x="50000" y="38000" />
+          <zone h="16000" id="8" name="P1 · Videos added" w="100000" x="0" y="78000" />
+          <zone h="6000" id="9" type-v2="text" w="100000" x="0" y="94000">
+            <formatted-text>
+              <run fontcolor="#666666" fontsize="8">Source: YouTube Data API · Independent portfolio project, not affiliated with, sponsored by, or endorsed by The Walt Disney Company or any of its brands. · Built with Claude Code</run>
+            </formatted-text>
+          </zone>
+        </zone>
+      </zones>
+      <devicelayouts>
+        <devicelayout name="Tablet">
+          <size sizing-mode="automatic" />
+        </devicelayout>
+      </devicelayouts>
+    </dashboard>
+    <dashboard name="2. Release performance">
+      <style />
+      <size maxheight="800" maxwidth="1200" minheight="800" minwidth="1200" sizing-mode="fixed" />
+      <datasources>
+        <datasource caption="Parameters" name="Parameters" />
+      </datasources>
+      <datasource-dependencies datasource="Parameters">
+        <column caption="Channel" datatype="string" name="[Parameter 1]" param-domain-type="list" role="measure" type="nominal" value="&quot;Disney&quot;">
+          <calculation class="tableau" formula="&quot;Disney&quot;" />
+        </column>
+        <column caption="Moving window" datatype="string" name="[Parameter 2]" param-domain-type="list" role="measure" type="nominal" value="&quot;Last day&quot;">
+          <calculation class="tableau" formula="&quot;Last day&quot;" />
+        </column>
+      </datasource-dependencies>
+      <zones>
+        <zone h="100000" id="10" type-v2="layout-basic" w="100000" x="0" y="0">
+          <zone h="9000" id="11" type-v2="text" w="45000" x="0" y="0">
+            <formatted-text>
+              <run fontcolor="#191919" fontsize="20" bold="true">Release performance</run>
+            </formatted-text>
+          </zone>
+          <zone h="9000" id="12" mode="compact" param="[Parameters].[Parameter 1]" type-v2="paramctrl" w="20000" x="45000" y="0" />
+          <zone h="9000" id="13" name="Data as of" w="20000" x="80000" y="0" />
+          <zone h="80000" id="14" name="P2 · Day-7 views by video" w="60000" x="0" y="10000" />
+          <zone h="80000" id="15" name="P2 · Release table" w="40000" x="60000" y="10000" />
+          <zone h="4000" id="16" type-v2="text" w="100000" x="0" y="90000">
+            <formatted-text>
+              <run fontcolor="#666666" fontsize="9">Day N = first daily snapshot at least N days after publish. Videos published before tracking began (Nov 25, 2026) only have later checkpoints.</run>
+            </formatted-text>
+          </zone>
+          <zone h="6000" id="17" type-v2="text" w="100000" x="0" y="94000">
+            <formatted-text>
+              <run fontcolor="#666666" fontsize="8">Source: YouTube Data API · Independent portfolio project, not affiliated with, sponsored by, or endorsed by The Walt Disney Company or any of its brands. · Built with Claude Code</run>
+            </formatted-text>
+          </zone>
+        </zone>
+      </zones>
+      <devicelayouts>
+        <devicelayout name="Tablet">
+          <size sizing-mode="automatic" />
+        </devicelayout>
+      </devicelayouts>
+    </dashboard>
+    <dashboard name="3. Format &amp; timing">
+      <style />
+      <size maxheight="800" maxwidth="1200" minheight="800" minwidth="1200" sizing-mode="fixed" />
+      <datasources>
+        <datasource caption="Parameters" name="Parameters" />
+      </datasources>
+      <datasource-dependencies datasource="Parameters">
+        <column caption="Channel" datatype="string" name="[Parameter 1]" param-domain-type="list" role="measure" type="nominal" value="&quot;Disney&quot;">
+          <calculation class="tableau" formula="&quot;Disney&quot;" />
+        </column>
+        <column caption="Moving window" datatype="string" name="[Parameter 2]" param-domain-type="list" role="measure" type="nominal" value="&quot;Last day&quot;">
+          <calculation class="tableau" formula="&quot;Last day&quot;" />
+        </column>
+      </datasource-dependencies>
+      <zones>
+        <zone h="100000" id="18" type-v2="layout-basic" w="100000" x="0" y="0">
+          <zone h="9000" id="19" type-v2="text" w="45000" x="0" y="0">
+            <formatted-text>
+              <run fontcolor="#191919" fontsize="20" bold="true">Format &amp; timing</run>
+            </formatted-text>
+          </zone>
+          <zone h="9000" id="20" mode="compact" param="[Parameters].[Parameter 1]" type-v2="paramctrl" w="20000" x="45000" y="0" />
+          <zone h="9000" id="21" name="Data as of" w="20000" x="80000" y="0" />
+          <zone h="30000" id="22" name="P3 · Shorts vs long-form" w="40000" x="0" y="10000" />
+          <zone h="50000" id="23" name="P3 · Title features" w="40000" x="0" y="40000" />
+          <zone h="80000" id="24" name="P3 · Publish day × hour" w="60000" x="40000" y="10000" />
+          <zone h="4000" id="25" type-v2="text" w="100000" x="0" y="90000">
+            <formatted-text>
+              <run fontcolor="#666666" fontsize="9">Compares videos published 7-365 days ago. Associations, not causes. Day-x-hour cells with fewer than 3 videos are hidden.</run>
+            </formatted-text>
+          </zone>
+          <zone h="6000" id="26" type-v2="text" w="100000" x="0" y="94000">
+            <formatted-text>
+              <run fontcolor="#666666" fontsize="8">Source: YouTube Data API · Independent portfolio project, not affiliated with, sponsored by, or endorsed by The Walt Disney Company or any of its brands. · Built with Claude Code</run>
+            </formatted-text>
+          </zone>
+        </zone>
+      </zones>
+      <devicelayouts>
+        <devicelayout name="Tablet">
+          <size sizing-mode="automatic" />
+        </devicelayout>
+      </devicelayouts>
+    </dashboard>
+    <dashboard name="4. What's moving now">
+      <style />
+      <size maxheight="800" maxwidth="1200" minheight="800" minwidth="1200" sizing-mode="fixed" />
+      <datasources>
+        <datasource caption="Parameters" name="Parameters" />
+      </datasources>
+      <datasource-dependencies datasource="Parameters">
+        <column caption="Channel" datatype="string" name="[Parameter 1]" param-domain-type="list" role="measure" type="nominal" value="&quot;Disney&quot;">
+          <calculation class="tableau" formula="&quot;Disney&quot;" />
+        </column>
+        <column caption="Moving window" datatype="string" name="[Parameter 2]" param-domain-type="list" role="measure" type="nominal" value="&quot;Last day&quot;">
+          <calculation class="tableau" formula="&quot;Last day&quot;" />
+        </column>
+      </datasource-dependencies>
+      <zones>
+        <zone h="100000" id="27" type-v2="layout-basic" w="100000" x="0" y="0">
+          <zone h="9000" id="28" type-v2="text" w="45000" x="0" y="0">
+            <formatted-text>
+              <run fontcolor="#191919" fontsize="20" bold="true">What's moving now</run>
+            </formatted-text>
+          </zone>
+          <zone h="9000" id="29" mode="compact" param="[Parameters].[Parameter 1]" type-v2="paramctrl" w="20000" x="45000" y="0" />
+          <zone h="9000" id="30" mode="radiolist" param="[Parameters].[Parameter 2]" type-v2="paramctrl" w="15000" x="65000" y="0" />
+          <zone h="9000" id="31" name="Data as of" w="20000" x="80000" y="0" />
+          <zone h="12000" id="32" name="P4 · KPI: views gained" w="100000" x="0" y="10000" />
+          <zone h="68000" id="33" name="P4 · Top movers" w="55000" x="0" y="22000" />
+          <zone h="68000" id="34" name="P4 · Where views come from" w="45000" x="55000" y="22000" />
+          <zone h="4000" id="35" type-v2="text" w="100000" x="0" y="90000">
+            <formatted-text>
+              <run fontcolor="#666666" fontsize="9">'Untracked older catalog' = channel views gained minus the videos this project tracks. Channel and video totals update at slightly different times: read it across several days.</run>
+            </formatted-text>
+          </zone>
+          <zone h="6000" id="36" type-v2="text" w="100000" x="0" y="94000">
+            <formatted-text>
+              <run fontcolor="#666666" fontsize="8">Source: YouTube Data API · Independent portfolio project, not affiliated with, sponsored by, or endorsed by The Walt Disney Company or any of its brands. · Built with Claude Code</run>
+            </formatted-text>
+          </zone>
+        </zone>
+      </zones>
+      <devicelayouts>
+        <devicelayout name="Tablet">
+          <size sizing-mode="automatic" />
+        </devicelayout>
+      </devicelayouts>
+    </dashboard>
+    <dashboard name="5. Data health">
+      <style />
+      <size maxheight="800" maxwidth="1200" minheight="800" minwidth="1200" sizing-mode="fixed" />
+      <datasources>
+        <datasource caption="Parameters" name="Parameters" />
+      </datasources>
+      <datasource-dependencies datasource="Parameters">
+        <column caption="Channel" datatype="string" name="[Parameter 1]" param-domain-type="list" role="measure" type="nominal" value="&quot;Disney&quot;">
+          <calculation class="tableau" formula="&quot;Disney&quot;" />
+        </column>
+        <column caption="Moving window" datatype="string" name="[Parameter 2]" param-domain-type="list" role="measure" type="nominal" value="&quot;Last day&quot;">
+          <calculation class="tableau" formula="&quot;Last day&quot;" />
+        </column>
+      </datasource-dependencies>
+      <zones>
+        <zone h="100000" id="37" type-v2="layout-basic" w="100000" x="0" y="0">
+          <zone h="9000" id="38" type-v2="text" w="45000" x="0" y="0">
+            <formatted-text>
+              <run fontcolor="#191919" fontsize="20" bold="true">Data health</run>
+            </formatted-text>
+          </zone>
+          <zone h="9000" id="39" name="Data as of" w="20000" x="80000" y="0" />
+          <zone h="12000" id="40" name="P5 · KPI tiles" w="100000" x="0" y="10000" />
+          <zone h="68000" id="41" name="P5 · Validation checks" w="55000" x="0" y="22000" />
+          <zone h="34000" id="42" name="P5 · Retention timeline" w="45000" x="55000" y="22000" />
+          <zone h="34000" id="43" name="P5 · Quota per run" w="45000" x="55000" y="56000" />
+          <zone h="4000" id="44" type-v2="text" w="100000" x="0" y="90000">
+            <formatted-text>
+              <run fontcolor="#666666" fontsize="9">Pipeline metadata, not YouTube statistics. Each snapshot day is deleted 30 days after it was taken (YouTube API policy).</run>
+            </formatted-text>
+          </zone>
+          <zone h="6000" id="45" type-v2="text" w="100000" x="0" y="94000">
+            <formatted-text>
+              <run fontcolor="#666666" fontsize="8">Source: YouTube Data API · Independent portfolio project, not affiliated with, sponsored by, or endorsed by The Walt Disney Company or any of its brands. · Built with Claude Code</run>
+            </formatted-text>
+          </zone>
+        </zone>
+      </zones>
+      <devicelayouts>
+        <devicelayout name="Tablet">
+          <size sizing-mode="automatic" />
+        </devicelayout>
+      </devicelayouts>
+    </dashboard>
+  </dashboards>
+</workbook>

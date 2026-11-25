@@ -35,3 +35,9 @@ exports/*
 
 # Regenerated on every build
 data/validation_report.md
+
+# Packaged workbooks and extracts contain YouTube API data (30-day limit), so never commit them.
+# The starter .twb holds only connections and is fine to commit.
+*.twbx
+*.hyper
+*.tde

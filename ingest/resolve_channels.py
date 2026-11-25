@@ -31,6 +31,11 @@ TARGETS = [
     ("20th Century Studios", "@20thcenturystudios", "disney"),
     ("Disney Parks", "@disneyparks", "disney"),
     ("National Geographic", "@natgeo", "disney"),
+    # Non-Disney benchmarks (approved 2026-11-25). Handles verified with forHandle;
+    # note "@universal" is an unrelated small channel, the studio is "@universalpictures".
+    ("Warner Bros.", "@warnerbros", "benchmark"),
+    ("Universal Pictures", "@universalpictures", "benchmark"),
+    ("Netflix", "@netflix", "benchmark"),
 ]
 
 

@@ -13,7 +13,7 @@ Built with **Claude Code** (AI-assisted development).
 | 0 | Repo setup, API key | Done |
 | 1 | Channel config (verified handles → channel IDs) | Done: 10/10 resolved |
 | 2 | Daily ingestion + GitHub Actions schedule | Done: daily at 14:00 UTC since 2026-11-25 |
-| 3 | DuckDB warehouse (staging → dims/facts → marts) + validation | Not started |
+| 3 | DuckDB warehouse (staging → dims/facts → marts) + validation | Done: 12 checks passing |
 | 4 | Exports + Tableau build guide + UX style guide | Not started |
 | 5 | LLM layer (NL-to-SQL agent + eval) | Not started |
 | 6 | Docs + executive memo | Not started |
@@ -35,7 +35,8 @@ Built with **Claude Code** (AI-assisted development).
 
 ## Architecture
 
-_(Mermaid diagram added in Phase 6.)_
+Daily API snapshots → 30-day raw Parquet → DuckDB star schema (staging → dimensions → facts → marts) → validation → Tableau.
+Full diagram, layer design and validation checks: [docs/warehouse.md](docs/warehouse.md). Every table and column: [docs/data_dictionary.md](docs/data_dictionary.md).
 
 ## How to run
 
@@ -44,7 +45,8 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env   # then paste your YOUTUBE_API_KEY
 python ingest/resolve_channels.py   # once: verify handles -> config/channels.yaml (10 units)
-python ingest/snapshot.py           # daily: ~220 units (weekly top-50 re-pick ~1,900)
+python ingest/snapshot.py           # daily: ~220 units (weekly top-50 re-pick ~1,900). Normally runs in GitHub Actions
+python warehouse/build.py --pull    # download cloud snapshots, rebuild the warehouse, run validation
 ```
 
 _(Pipeline commands added as each phase lands.)_
@@ -78,4 +80,10 @@ _(NL-to-SQL agent accuracy on a graded question set added in Phase 5.)_
 
 ## Limitations
 
-_(Filled in as the project develops: e.g., no official Shorts flag, no early-day velocity for videos published before tracking began, public stats only, with no watch time or traffic sources.)_
+- **Shorts are detected heuristically** (vertical player shape or `#shorts`, ≤ 180 s). The API has no Shorts flag. The brief's duration-only rule was replaced after it mislabeled 557 of 570 trailers.
+- **No early-day data for videos published before tracking began** (2026-11-25). Only later day-N values are known.
+- **30-day maximum history** (API policy), so day-28 values are rare.
+- **Public stats only:** no watch time, traffic sources or audience data (owner-only YouTube Analytics API).
+- **Subscriber counts are rounded** by YouTube to 3 significant figures.
+
+More detail: [docs/warehouse.md](docs/warehouse.md#known-limitations).

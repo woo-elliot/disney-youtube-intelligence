@@ -123,10 +123,16 @@ def list_upload_ids(client, playlist_id, cutoff=None):
 def fetch_video_stats(client, video_ids, snapshot_date, run_ts):
     rows = []
     for batch in chunks(video_ids):
-        data = client.get("videos", part="snippet,statistics,contentDetails", id=",".join(batch))
+        # part=player with maxHeight makes the API return the embed player's width and
+        # height, which follow the video's aspect ratio (360x640 = vertical, 1138x640 =
+        # widescreen). That is the best official signal for "is this a Short", since the
+        # API has no Shorts flag. Extra parts don't change the 1-unit cost of videos.list.
+        data = client.get("videos", part="snippet,statistics,contentDetails,player",
+                          id=",".join(batch), maxHeight=640)
         # Private or deleted videos are simply absent from the response.
         for v in data.get("items", []):
             sn, st, cd = v["snippet"], v.get("statistics", {}), v.get("contentDetails", {})
+            pl = v.get("player", {})
             rows.append({
                 "snapshot_date": snapshot_date,
                 "snapshot_ts_utc": run_ts,
@@ -144,6 +150,8 @@ def fetch_video_stats(client, video_ids, snapshot_date, run_ts):
                 "tags": "|".join(sn.get("tags", [])) or None,
                 "default_audio_language": sn.get("defaultAudioLanguage"),
                 "live_broadcast_content": sn.get("liveBroadcastContent"),
+                "embed_width": to_int(pl.get("embedWidth")),
+                "embed_height": to_int(pl.get("embedHeight")),
                 "view_count": to_int(st.get("viewCount")),
                 "like_count": to_int(st.get("likeCount")),
                 "comment_count": to_int(st.get("commentCount")),

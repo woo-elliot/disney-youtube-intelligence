@@ -1,0 +1,63 @@
+# Runs the daily YouTube snapshot in the cloud, so the time series keeps growing
+# even when the laptop is asleep.
+#
+# Why artifacts instead of committing data to the repo:
+# YouTube's API Developer Policies (III.E.4.b/d) cap storage of public API data,
+# statistics included, at 30 days. Git history keeps every commit forever, so data
+# committed to git could never really be deleted. Artifacts with retention-days: 30
+# are deleted by GitHub automatically. Pull them locally with:  gh run download
+name: Daily snapshot
+
+on:
+  schedule:
+    # 14:00 UTC = 6am Pacific (7am during daylight time). GitHub may start scheduled runs a few minutes late.
+    - cron: "0 14 * * *"
+  workflow_dispatch: {}   # lets you trigger a run by hand from the Actions tab
+
+permissions:
+  contents: read          # the job never writes to the repo
+
+concurrency:
+  group: daily-snapshot   # never run two snapshots at once
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies (ingestion only)
+        run: pip install requests python-dotenv pyyaml pandas pyarrow
+
+      # The pinned all-time top-50 list is re-picked once per ISO week (a full pass
+      # costs ~1,900 quota units). Caching it keeps the other six days at ~220 units.
+      - name: Week key for the pinned-video cache
+        run: echo "WEEK=$(date -u +%G-W%V)" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: data/raw/pinned_top_videos.csv
+          key: pinned-top-videos-${{ env.WEEK }}
+
+      - name: Run snapshot
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: python ingest/snapshot.py
+
+      - name: Upload today's snapshot (auto-deleted after 30 days)
+        # Runs even if one channel failed, so partial data and the run log are kept.
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: snapshot-${{ github.run_id }}
+          path: |
+            data/raw/20*/
+            data/raw/run_log.csv
+          retention-days: 30
+          if-no-files-found: error

@@ -51,6 +51,8 @@ python warehouse/build.py --pull    # download cloud snapshots, rebuild, validat
 
 Then build the dashboard with [docs/tableau_build_guide.md](docs/tableau_build_guide.md).
 
+**Refreshing the data on a Mac:** double-click `Refresh Dashboard.command` (or drag it to your Dock). It runs the `build.py --pull` step above, then opens the dashboard, or tells you to press F5 if Tableau is already open. If a validation check fails, `exports/` is not rewritten, so the dashboard keeps the last good data.
+
 ## Decisions that differ from the brief
 
 - **Dashboard tool: Tableau Public instead of Power BI Desktop.** Power BI Desktop is Windows-only, and the project is built on a Mac. Tableau Public is free, runs natively on macOS, and publishes a shareable link. The data is public, so a public workbook is fine. Power BI concepts (star schema, measures, Import vs. DirectQuery) are still covered in the build guide, mapped to their Tableau equivalents (relationships, calculated fields, extracts vs. live).

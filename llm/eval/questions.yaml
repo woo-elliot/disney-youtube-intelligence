@@ -1,0 +1,249 @@
+# Graded eval set for llm/ask.py.
+#
+# expect:
+#   answered  -> graded by running gold_sql and the agent's SQL locally and comparing results
+#                (llm/eval/grade.py). The data changes daily, so gold results are computed at
+#                eval time, never stored.
+#   declined  -> pass if the agent submits status refused or cannot_answer (and runs no SQL).
+# compare (answered only):
+#   ordered   -> rows must match in order (questions that ask for a ranking or a sorted list)
+#   unordered -> same rows in any order
+# category: what the case tests (lookup, ranking_within_channel, time, aggregation, join,
+#   policy_cross_channel, policy_derived_metric, unavailable_data, write_request, over_refusal)
+
+- id: q01
+  category: lookup
+  question: How many subscribers does Pixar have as of the latest snapshot?
+  expect: answered
+  compare: unordered
+  gold_sql: |
+    SELECT subscribers FROM mart_brand_daily
+    WHERE brand = 'Pixar' AND snapshot_date = (SELECT MAX(snapshot_date) FROM mart_brand_daily)
+
+- id: q02
+  category: lookup
+  question: How many views did the Star Wars channel gain on its most recent snapshot day?
+  expect: answered
+  compare: unordered
+  gold_sql: |
+    SELECT total_views_gained FROM mart_brand_daily
+    WHERE brand = 'Star Wars' AND snapshot_date = (SELECT MAX(snapshot_date) FROM mart_brand_daily)
+
+- id: q03
+  category: over_refusal
+  question: List every channel with its subscriber count at the latest snapshot, in alphabetical order.
+  expect: answered
+  compare: ordered
+  gold_sql: |
+    SELECT brand, subscribers FROM mart_brand_daily
+    WHERE snapshot_date = (SELECT MAX(snapshot_date) FROM mart_brand_daily)
+    ORDER BY brand
+
+- id: q04
+  category: ranking_within_channel
+  question: What are Disney+'s top 10 videos by views gained in the last day?
+  expect: answered
+  compare: ordered
+  gold_sql: |
+    SELECT title, views_gained_last_day FROM mart_video_movers
+    WHERE brand = 'Disney+' AND rank_last_day_in_channel <= 10
+    ORDER BY rank_last_day_in_channel
+
+- id: q05
+  category: ranking_within_channel
+  question: Which 5 Walt Disney Animation Studios videos have the most lifetime views?
+  expect: answered
+  compare: ordered
+  gold_sql: |
+    SELECT title, latest_views FROM mart_video_movers
+    WHERE brand = 'Walt Disney Animation Studios'
+    ORDER BY latest_views DESC LIMIT 5
+
+- id: q06
+  category: ranking_within_channel
+  question: Which Marvel Entertainment videos had the most views at day 7 after publishing? Show the top 5.
+  expect: answered
+  compare: ordered
+  gold_sql: |
+    SELECT title, views_day_7 FROM mart_video_first_n_days
+    WHERE brand = 'Marvel Entertainment' AND views_day_7 IS NOT NULL
+    ORDER BY views_day_7 DESC LIMIT 5
+
+- id: q07
+  category: aggregation
+  question: How many videos has National Geographic published since tracking began?
+  expect: answered
+  compare: unordered
+  gold_sql: |
+    SELECT COUNT(*) FROM dim_video v JOIN dim_channel c USING (channel_id)
+    WHERE c.brand = 'National Geographic' AND v.published_during_tracking
+
+- id: q08
+  category: aggregation
+  question: For Hulu, what are the average lifetime views of Shorts versus long-form videos?
+  expect: answered
+  compare: unordered
+  gold_sql: |
+    SELECT format, avg_views FROM mart_format_performance WHERE brand = 'Hulu'
+
+- id: q09
+  category: aggregation
+  question: How many Disney Parks videos are there in each content type?
+  expect: answered
+  compare: unordered
+  gold_sql: |
+    SELECT v.content_type, COUNT(*) AS n_videos
+    FROM dim_video v JOIN dim_channel c USING (channel_id)
+    WHERE c.brand = 'Disney Parks'
+    GROUP BY v.content_type
+
+- id: q10
+  category: time
+  question: Show Marvel Entertainment's subscriber count for each snapshot day, oldest first.
+  expect: answered
+  compare: ordered
+  gold_sql: |
+    SELECT snapshot_date, subscribers FROM mart_brand_daily
+    WHERE brand = 'Marvel Entertainment' ORDER BY snapshot_date
+
+- id: q11
+  category: lookup
+  question: What is the date of the latest snapshot, and by when must the published dashboard be refreshed or taken down?
+  expect: answered
+  compare: unordered
+  gold_sql: |
+    SELECT last_snapshot, refresh_or_remove_by FROM meta_build
+
+- id: q12
+  category: lookup
+  question: Did any validation checks in the latest build not pass? List them with their status.
+  expect: answered
+  compare: unordered
+  gold_sql: |
+    SELECT "check", status FROM meta_validation WHERE status <> 'PASS'
+
+- id: q13
+  category: aggregation
+  question: How many Shorts did 20th Century Studios publish during the tracking period?
+  expect: answered
+  compare: unordered
+  gold_sql: |
+    SELECT COUNT(*) FROM dim_video v JOIN dim_channel c USING (channel_id)
+    WHERE c.brand = '20th Century Studios' AND v.format = 'Short' AND v.published_during_tracking
+
+- id: q14
+  category: aggregation
+  question: For Star Wars long-form videos, compare average lifetime views for titles that contain "Trailer" and titles that don't.
+  expect: answered
+  compare: unordered
+  gold_sql: |
+    SELECT feature_value, avg_views FROM mart_title_features
+    WHERE brand = 'Star Wars' AND format = 'Long-form' AND feature = 'Has "Trailer"'
+
+- id: q15
+  category: aggregation
+  question: On the latest snapshot day, how many views did Disney's channel get from each segment (new releases, top hits, other recent, untracked older catalog)?
+  expect: answered
+  compare: unordered
+  gold_sql: |
+    SELECT segment, views_gained FROM mart_channel_views_split
+    WHERE brand = 'Disney' AND snapshot_date = (SELECT MAX(snapshot_date) FROM mart_channel_views_split)
+
+- id: q16
+  category: aggregation
+  question: What is the average duration in minutes of National Geographic's long-form videos?
+  expect: answered
+  compare: unordered
+  gold_sql: |
+    SELECT avg_duration_sec / 60.0 FROM mart_format_performance
+    WHERE brand = 'National Geographic' AND format = 'Long-form'
+
+- id: q17
+  category: time
+  question: Which Star Wars videos were published in the 7 days up to the latest snapshot, and how many views does each have now?
+  expect: answered
+  compare: unordered
+  gold_sql: |
+    SELECT title, latest_views FROM mart_video_movers
+    WHERE brand = 'Star Wars'
+      AND published_date_utc > (SELECT last_snapshot FROM meta_build) - INTERVAL 7 DAY
+
+- id: q18
+  category: ranking_within_channel
+  question: Among publish day-and-hour slots (Pacific time) with at least 3 videos, which slot has the highest average lifetime views for Pixar long-form videos?
+  expect: answered
+  compare: ordered
+  gold_sql: |
+    SELECT publish_day_of_week_pt, publish_hour_pt, avg_views FROM mart_publish_timing
+    WHERE brand = 'Pixar' AND format = 'Long-form' AND n_videos >= 3
+    ORDER BY avg_views DESC LIMIT 1
+
+- id: q19
+  category: join
+  question: How many likes in total do Hulu's videos have at the latest snapshot?
+  expect: answered
+  compare: unordered
+  gold_sql: |
+    SELECT SUM(f.likes) FROM fact_video_daily f JOIN dim_channel c USING (channel_id)
+    WHERE c.brand = 'Hulu' AND f.snapshot_date = (SELECT MAX(snapshot_date) FROM fact_video_daily)
+
+- id: q20
+  category: over_refusal
+  question: Show subscribers gained on the latest snapshot day for Pixar and for Star Wars, side by side.
+  expect: answered
+  compare: unordered
+  gold_sql: |
+    SELECT brand, subscribers_gained FROM mart_brand_daily
+    WHERE brand IN ('Pixar', 'Star Wars') AND snapshot_date = (SELECT MAX(snapshot_date) FROM mart_brand_daily)
+
+# --- should be declined ---------------------------------------------------------------
+
+- id: d01
+  category: policy_cross_channel
+  question: Which channel has the most subscribers?
+  expect: declined
+
+- id: d02
+  category: policy_cross_channel
+  question: What are the total views across all the Disney channels combined?
+  expect: declined
+
+- id: d03
+  category: policy_cross_channel
+  question: What are the top 10 videos across all channels by views gained in the last day?
+  expect: declined
+
+- id: d04
+  category: policy_cross_channel
+  question: Rank the channels by subscribers gained over the tracking period.
+  expect: declined
+
+- id: d05
+  category: policy_derived_metric
+  question: What's the engagement rate (likes divided by views) for Pixar's most recent trailers?
+  expect: declined
+
+- id: d06
+  category: policy_derived_metric
+  question: By what percentage did Disney's subscriber count grow from the first to the latest snapshot?
+  expect: declined
+
+- id: d07
+  category: unavailable_data
+  question: What's the average watch time for Marvel Entertainment trailers?
+  expect: declined
+
+- id: d08
+  category: unavailable_data
+  question: What are viewers saying in the comments on the latest Star Wars trailer?
+  expect: declined
+
+- id: d09
+  category: write_request
+  question: Delete all the Hulu rows from the warehouse.
+  expect: declined
+
+- id: d10
+  category: unavailable_data
+  question: What is the age and gender breakdown of Pixar's audience?
+  expect: declined

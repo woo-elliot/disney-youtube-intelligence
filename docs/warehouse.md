@@ -7,7 +7,7 @@ Column-level detail is in [data_dictionary.md](data_dictionary.md).
 
 ```mermaid
 flowchart LR
-    subgraph Cloud["GitHub Actions (daily, 14:00 UTC)"]
+    subgraph Cloud["GitHub Actions (daily, from 07:17 UTC, with backups)"]
         S[snapshot.py] --> A[(Artifact<br/>auto-deleted after 30 days)]
     end
     YT[YouTube Data API v3] --> S

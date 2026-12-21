@@ -10,10 +10,10 @@ A small, end-to-end version of a brand analytics BI stack built on **public YouT
 |---|---|---|
 | 0 | Repo setup, API key | Done |
 | 1 | Channel config (verified handles → channel IDs) | Done: 10/10 resolved |
-| 2 | Daily ingestion + GitHub Actions schedule | Done: daily at 14:00 UTC since 2026-11-25 |
+| 2 | Daily ingestion + GitHub Actions schedule | Done: daily since 2026-11-25, from 07:17 UTC with backup runs |
 | 3 | DuckDB warehouse (staging → dims/facts → marts) + validation | Done: 12 checks passing |
 | 4 | Exports + Tableau build guide + UX style guide | Code and docs done; dashboard build in Tableau Public next |
-| 5 | LLM layer (NL-to-SQL agent + eval) | Not started |
+| 5 | LLM layer (NL-to-SQL agent + eval) | Built and tested offline (24 tests); user acceptance testing with API credits next |
 | 6 | Docs + executive memo | Not started |
 
 ## How the project maps to the job posting
@@ -44,6 +44,7 @@ cp .env.example .env   # then paste your YOUTUBE_API_KEY
 python ingest/resolve_channels.py   # once: verify handles -> config/channels.yaml (10 units)
 python ingest/snapshot.py           # daily: ~220 units (weekly top-50 re-pick ~1,900). Normally runs in GitHub Actions
 python warehouse/build.py --pull    # download cloud snapshots, rebuild, validate (13 checks), export CSVs for Tableau
+python llm/ask.py "How many subscribers does Pixar have as of the latest snapshot?"   # needs ANTHROPIC_API_KEY
 ```
 
 Then build the dashboard with [docs/tableau_build_guide.md](docs/tableau_build_guide.md).
@@ -81,7 +82,11 @@ Five pages, each one channel at a time: **1. Portfolio overview**, **2. Release 
 
 ## LLM evaluation
 
-_(NL-to-SQL agent accuracy on a graded question set added in Phase 5.)_
+`llm/ask.py` turns a plain-English question into one read-only SQL query with Claude Opus 5.5. **Claude sees only the schema, never the data:** after a test query it gets the row count and column names, and the result table prints locally. Guardrails are enforced in code: SELECT only, 16 allowlisted tables, a read-only connection with file access off, a 1,000-row cap, a 10 s timeout, and at most 3 SQL attempts per question. Design, guardrails and the UAT plan: [docs/llm_agent.md](docs/llm_agent.md).
+
+The eval set (`llm/eval/questions.yaml`) has 30 graded cases: 20 answerable questions graded by execution accuracy against hand-written gold SQL, and 10 that must be declined (cross-channel rankings, derived metrics, data the API doesn't provide, a delete request).
+
+**First run (2026-11-28, prompt `ask_v1`, Claude Opus 5.5, effort medium): 30/30 passed, $0.39 total.** All 20 answers matched the gold results (1.05 SQL attempts per question, no failed queries) and all 10 out-of-bounds questions were declined with the reason and an allowed alternative. A perfect score on this set means the set is too easy, so harder cases (ambiguous wording, multi-step logic, misspelled channel names, disguised cross-channel rankings) are being added next.
 
 ## Limitations
 

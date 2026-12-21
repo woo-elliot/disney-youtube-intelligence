@@ -41,3 +41,11 @@ data/validation_report.md
 *.twbx
 *.hyper
 *.tde
+
+# NL-to-SQL agent: local run logs and eval run files (no result values, but kept local;
+# the README reports the eval summary)
+llm/logs/
+llm/eval/results/
+
+# Tableau Hyper engine log (older runs of make_public_twbx.py wrote it here)
+hyperd*.log

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Disney YouTube pipeline flowchart</title>
+<meta name="claude:search" content="A flowchart of a data pipeline, from the YouTube Data API through Python on GitHub Actions, Parquet files, DuckDB and validation checks to a Tableau dashboard. Each box says what the step does and how its tool works. White page with blue boxes and red for the stop path. Also called an architecture diagram or data flow diagram.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#eef1f5);--blue:light-dark(#0b4f8a,#8cc4f5);--red:light-dark(#c1121f,#ff8c8c);--zone:light-dark(#e3eef8,#16263a);--box:light-dark(#fff,#0f1a28);--soft:light-dark(#454b57,#b9c2ce)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Literata,Georgia,serif;overflow-x:clip}
+main{padding:20px max(16px,1.5vw)}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-bottom:16px}
+h1{font-size:clamp(28px,2.3vw,44px);line-height:1.05;margin:0;font-weight:600}
+header p{margin:0;color:var(--soft);flex:1 1 280px}
+button{font:inherit;min-height:44px;padding:0 18px;border:2px solid var(--blue);border-radius:6px;background:var(--box);color:var(--blue);cursor:pointer}
+button:hover{background:var(--zone)}button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.zone{background:var(--zone);padding:8px 12px}
+h2{font-size:1.1em;margin:0;color:var(--blue)}
+article{background:var(--box);border:2px solid var(--blue);border-radius:6px;padding:.8em}
+article.opt{border-style:dashed}
+h3{font-size:1.25em;line-height:1.15;margin:0}
+article>small{display:block;font-size:max(13px,.9em);color:var(--soft);margin:2px 0 .5em}
+article p{margin:0 0 .6em}
+h4{font-size:1em;margin:0 0 2px;color:var(--blue)}
+ul{margin:0;padding-left:1.1em}li{margin-bottom:.2em}
+code{font-size:.88em;overflow-wrap:anywhere}
+.stop{margin:.6em 0 0;padding-top:.5em;border-top:2px dashed var(--red);color:var(--red)}
+.arr{position:relative;min-height:56px;padding-left:44px;display:flex;align-items:center;font-size:max(13px,.9em);line-height:1.2}
+.arr i{position:absolute;left:24px;top:0;bottom:8px;border-left:2px solid var(--blue)}
+.arr i::after{content:"";position:absolute;left:-7px;bottom:-8px;border:6px solid transparent;border-top:9px solid var(--blue);border-bottom:0}
+.down i{border-left-style:dashed}
+#flow{display:grid;grid-template-columns:minmax(0,1fr);gap:0}.zone{margin-bottom:10px}
+@media(min-width:1150px){
+body{font-size:clamp(13px,min(.88vw,1.56vh),24px);line-height:1.3}
+main{min-height:100vh;display:flex;flex-direction:column;padding-block:14px}header{margin-bottom:10px}
+#flow{flex:1;grid-template-columns:minmax(0,1fr) 4em minmax(0,1fr) 4em minmax(0,1fr) 4em minmax(0,1fr) 4em minmax(0,1fr);grid-template-rows:auto auto minmax(2.6em,1fr) auto auto}
+.zone{margin:0}article{margin:0 6px 6px;padding:.6em .7em}.zone{padding:5px 8px}.zone,article,.arr{grid-area:var(--at)}
+.back{background:var(--zone);grid-area:var(--at)}article,.arr{z-index:1}
+.arr{flex-direction:column;justify-content:center;padding:0;min-height:0;margin:0 -6px;gap:4px;text-align:center}
+.arr i{position:relative;left:0;top:0;bottom:0;width:100%;border:0;border-top:2px solid var(--blue)}
+.arr i::after{left:auto;right:-1px;top:-7px;bottom:auto;border:6px solid transparent;border-left:9px solid var(--blue);border-right:0}
+.turn{margin:0;display:block}
+.turn i{position:absolute;left:8.3%;right:12%;width:auto;top:0;height:50%;border:solid var(--blue);border-width:0 2px 2px 0}
+.turn::after{content:"";position:absolute;left:8.3%;top:50%;bottom:8px;border-left:2px solid var(--blue)}
+.turn i::after{left:-5px;right:auto;top:auto;bottom:-1.7em;border:6px solid transparent;border-top:9px solid var(--blue);border-bottom:0}
+.turn span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--bg);padding:0 12px;z-index:1}
+.down{margin:0;display:block}
+.down i{position:absolute;left:68%;width:0;top:0;bottom:8px;border:0;border-left:2px dashed var(--blue)}
+.down i::after{left:-7px;right:auto;top:auto;bottom:-8px;border:6px solid transparent;border-top:9px solid var(--blue);border-bottom:0}
+.down span{position:absolute;left:calc(68% + 10px);top:50%;transform:translateY(-50%)}
+}
+@media(max-width:1149px){.back{display:none}}
+</style></head><body><main>
+<header><h1>How YouTube data reaches the Disney dashboard</h1><p>Follow the arrows. Each box says what the step does and how its tool works.</p><button id="full" type="button">Full screen</button></header>
+<div id="flow"></div>
+</main>
+<script>{
+const b=[['YouTube Data API','Google’s public data service','Supplies subscriber, view, like and comment counts for 10 Disney-owned channels and their videos.',['You send a web request with a key and get JSON data back.','It gives lifetime totals only, never “views today”.','Each request uses part of a daily quota. A normal run costs about 220 of 10,000 units.']],
+['Python + GitHub Actions','<code>ingest/snapshot.py</code>','Collects the numbers for every video from the past year, plus each channel’s 50 most-viewed.',['GitHub Actions runs code on a timer in the cloud, so your Mac can be asleep.','Python’s <code>requests</code> library calls the API and retries temporary errors.','The API key is kept as an encrypted secret.']],
+['Parquet files','Saved as GitHub artifacts','Keeps one dated snapshot per day. Comparing days is what makes “views gained” possible.',['Parquet stores tables by column, so files are small and quick to read.','Artifacts are files attached to a run.','GitHub deletes them after 30 days, which matches YouTube’s storage rule.']],
+['GitHub CLI','<code>ingest/pull_artifacts.py</code>','Downloads the daily snapshots into <code>data/raw/</code>.',['<code>gh</code> is GitHub’s command-line tool. It uses your GitHub login.','If a day exists twice, the later snapshot wins.','It uses no YouTube quota.']],
+['DuckDB','<code>warehouse/build.py</code>','Cleans the snapshots and works out views gained, day-7 views and results by format.',['DuckDB is a database in a single file, with no server to run.','It reads Parquet directly and is fast at SQL.','SQL builds it in layers: clean data, daily facts, then small tables for the charts.','It is rebuilt from scratch on every refresh.']],
+['Validation checks','<code>warehouse/validate.py</code>','Runs 13 checks for duplicates, missing channels, stale data and the 30-day limit.',['Python runs SQL tests against the database.','Each result is Pass, Warn or Fail.','Warnings are shown on the dashboard’s Data health page.'],'If any check fails, it stops here and Tableau keeps the last good data.'],
+['CSV exports','<code>warehouse/export.py</code>','Writes 13 small tables to <code>exports/</code>, the only files the dashboard reads.',['CSV is plain text with one row per line, so almost any tool can open it.','Old files are replaced on every refresh.']],
+['Tableau dashboard','<code>disney_youtube_starter.twb</code>','Shows five pages: overview, releases, format and timing, what’s moving, and data health.',['A <code>.twb</code> file stores the charts and layout, not the data.','It is linked to the CSVs. Press F5 to load new data.','Calculated fields and the channel picker decide what each chart shows.']],
+['Shareable workbook','<code>tableau/make_public_twbx.py</code>','Packs the dashboard and its data into one file, ready for you to publish on Tableau Public.',['A <code>.twbx</code> bundles the layout with the data.','The data is stored as Hyper extracts, Tableau’s own fast format.','A published copy doesn’t update itself. Republish within 30 days.']],
+['Claude question tool','<code>llm/ask.py</code>','Answers a plain-English question from the DuckDB data, in your terminal. The dashboard doesn’t need it.',['Claude is an AI model, called through Anthropic’s API. It writes the SQL query.','It sees table and column names, never the YouTube numbers.','Code allows only read-only queries, up to 1,000 rows and 10 seconds.','If a query fails, it can retry, up to 3 tries.']]];
+const box=(n,at)=>{const [t,f,d,l,s]=b[n];return `<article class="${n==9?'opt':''}" style="--at:${at}"><h3>${t}</h3><small>${f}</small><p>${d}</p><h4>How the tool works</h4><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul>${s?`<p class="stop">${s}</p>`:''}</article>`};
+const arr=(t,at,c='')=>`<div class="arr ${c}" style="--at:${at}"><span>${t}</span><i></i></div>`;
+const zone=(t,r,c,e)=>`<div class="back" style="--at:${r}/${c}/${r+2}/${e}"></div><div class="zone" style="--at:${r}/${c}/${r+1}/${e}"><h2>${t}</h2></div>`;
+const flow=document.getElementById('flow'), full=document.getElementById('full');
+flow.innerHTML=zone('In the cloud, once a day',1,1,6)+box(0,'2/1')+arr('JSON totals','2/2')+box(1,'2/3')+arr('writes a daily table','2/4')+box(2,'2/5')
++arr('you run Refresh','2/6')+zone('On your Mac, when you refresh',1,7,10)+box(3,'2/7')+arr('raw snapshots','2/8')+box(4,'2/9')
++arr('finished tables','3/1/4/10','turn')+zone('Still on your Mac',4,1,2)+box(5,'5/1')+arr('only if no check fails','5/2')
++zone('On screen',4,3,8)+box(6,'5/3')+arr('Tableau reads them','5/4')+box(7,'5/5')+arr('packaged by a script','5/6')+box(8,'5/7')
++arr('optional','3/9/4/10','down')+zone('Optional, from DuckDB',4,9,10)+box(9,'5/9');
+if(!document.fullscreenEnabled)full.hidden=true;
+full.addEventListener('click',()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{full.hidden=true})});
+document.addEventListener('fullscreenchange',()=>{full.textContent=document.fullscreenElement?'Exit full screen':'Full screen'});
+}</script></body></html>

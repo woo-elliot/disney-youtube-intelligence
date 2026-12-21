@@ -10,12 +10,19 @@ name: Daily snapshot
 
 on:
   schedule:
-    # 14:00 UTC = 6am Pacific (7am during daylight time). GitHub may start scheduled runs a few minutes late.
-    - cron: "0 14 * * *"
+    # GitHub starts scheduled runs late (2 to 22 hours late in Nov-Dec 2026). With one
+    # 14:00 UTC run, some started after midnight UTC and that day was lost. So: start
+    # early, avoid the busy top of the hour, and add backups. A backup does nothing if
+    # today's (UTC) snapshot already exists (see "Check for today's snapshot").
+    - cron: "17 7 * * *"
+    - cron: "17 11 * * *"
+    - cron: "17 15 * * *"
+    - cron: "17 19 * * *"
   workflow_dispatch: {}   # lets you trigger a run by hand from the Actions tab
 
 permissions:
   contents: read          # the job never writes to the repo
+  actions: read           # list artifacts, to see if today is already done
 
 concurrency:
   group: daily-snapshot   # never run two snapshots at once
@@ -26,36 +33,73 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      # Only complete snapshots are named snapshot-<date>-..., so a partial run is retried
+      # by the next backup. Runs started by hand always take a new snapshot.
+      - name: Check for today's snapshot
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          today=$(date -u +%F)
+          names=$(gh api "repos/$REPO/actions/artifacts?per_page=100" --jq '.artifacts[] | select(.expired | not) | .name') \
+            || names=""   # can't tell: take the snapshot anyway
+          if [ "$EVENT" = "schedule" ] && grep -q "^snapshot-$today-" <<< "$names"; then
+            echo "Snapshot for $today already exists. Nothing to do."
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@v4
+        if: steps.check.outputs.needed == 'true'
 
       - uses: actions/setup-python@v5
+        if: steps.check.outputs.needed == 'true'
         with:
           python-version: "3.11"
           cache: pip
 
       - name: Install dependencies (ingestion only)
+        if: steps.check.outputs.needed == 'true'
         run: pip install requests python-dotenv pyyaml pandas pyarrow
 
       # The pinned all-time top-50 list is re-picked once per ISO week (a full pass
       # costs ~1,900 quota units). Caching it keeps the other six days at ~220 units.
       - name: Week key for the pinned-video cache
+        if: steps.check.outputs.needed == 'true'
         run: echo "WEEK=$(date -u +%G-W%V)" >> "$GITHUB_ENV"
       - uses: actions/cache@v4
+        if: steps.check.outputs.needed == 'true'
         with:
           path: data/raw/pinned_top_videos.csv
           key: pinned-top-videos-${{ env.WEEK }}
 
       - name: Run snapshot
+        id: snapshot
+        if: steps.check.outputs.needed == 'true'
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: python ingest/snapshot.py
 
+      # Named from the data folder, not the clock, in case the run crosses midnight UTC.
+      - name: Name the artifact
+        id: name
+        if: always() && steps.check.outputs.needed == 'true'
+        env:
+          OUTCOME: ${{ steps.snapshot.outcome }}
+        run: |
+          label=partial
+          if [ "$OUTCOME" = "success" ]; then label=$(basename "$(ls -d data/raw/20*/ | tail -1)"); fi
+          echo "artifact=snapshot-$label-$GITHUB_RUN_ID" >> "$GITHUB_OUTPUT"
+
       - name: Upload today's snapshot (auto-deleted after 30 days)
         # Runs even if one channel failed, so partial data and the run log are kept.
-        if: always()
+        if: always() && steps.check.outputs.needed == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: snapshot-${{ github.run_id }}
+          name: ${{ steps.name.outputs.artifact }}
           path: |
             data/raw/20*/
             data/raw/run_log.csv

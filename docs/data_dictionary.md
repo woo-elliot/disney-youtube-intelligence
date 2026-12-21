@@ -40,7 +40,7 @@ Typed copy of every daily video snapshot. No business rules and no deduplication
 | Column | Type | Definition | Source | Caveats |
 |---|---|---|---|---|
 | snapshot_date | DATE | UTC calendar date of the snapshot run | Derived | Part of the grain key |
-| snapshot_ts_utc | TIMESTAMP | Exact time the snapshot run started | Derived | Cloud runs start ~14:00 UTC |
+| snapshot_ts_utc | TIMESTAMP | Exact time the snapshot run started | Derived | Cloud runs are scheduled from 07:17 UTC but can start hours late |
 | video_id | VARCHAR | YouTube video ID | API (videos.list `id`) | Grain key |
 | channel_id | VARCHAR | Owning channel | API (`snippet.channelId`) | |
 | title | VARCHAR | Video title, trimmed | API (`snippet.title`) | Can be edited after publishing |
@@ -163,8 +163,9 @@ Grain: (video_id, snapshot_date). This is the time series of each tracked video.
 | snapshot_date / snapshot_ts_utc | DATE / TIMESTAMP | When observed | |
 | views / likes / comments | BIGINT | Lifetime totals at snapshot time | Likes and comments can be NULL (hidden or off) |
 | prev_snapshot_date | DATE | Previous day this video was observed | NULL on its first snapshot |
-| days_since_prev_snapshot | BIGINT | Days between the two snapshots | > 1 means the *_gained columns cover a gap |
-| views_gained / likes_gained / comments_gained | BIGINT | Increase since the previous snapshot | NULL on the first snapshot. **Can be negative** when YouTube removes spam views (flagged by validate.py, kept as-is) |
+| days_since_prev_snapshot | BIGINT | Days between the two snapshots | > 1 means the *_gained columns cover a gap. For a new release, counted from the channel's previous snapshot |
+| hours_since_prev_snapshot | DOUBLE | Real hours between the two snapshots | Cloud runs are roughly 21-35 hours apart, not exactly 24 |
+| views_gained / likes_gained / comments_gained | BIGINT | Increase since the previous snapshot | For a video published after the channel's previous snapshot, the first total counts in full (it started from 0). NULL on the first snapshot of any other video. **Can be negative** when YouTube removes spam views (flagged by validate.py, kept as-is) |
 | days_since_publish | BIGINT | snapshot_date − published_date_utc | Calendar days |
 | hours_since_publish | DOUBLE | Exact age at snapshot time | Used for day-N velocity |
 | is_first_snapshot | BOOLEAN | First time this video was observed | |
@@ -238,11 +239,11 @@ Grain: video_id, for every video in the latest snapshot. Powers the What's movin
 | as_of_date | DATE | The latest snapshot date (the day these numbers describe) |
 | segment | VARCHAR | As in fact_video_daily, on the latest day |
 | days_since_publish, latest_views | BIGINT | On the latest day |
-| views_gained_last_day | BIGINT | views_gained on the latest snapshot. NULL on a video's first snapshot |
+| views_gained_last_day | BIGINT | views_gained on the latest snapshot. Includes the first views of new releases |
 | last_day_span_days | BIGINT | Days that increase covers (> 1 after a missed run) |
 | views_gained_7d | BIGINT | Sum of views_gained over snapshots in the last 7 days |
-| days_covered_7d | BIGINT | Days those increases actually cover (fewer than 7 early in tracking) |
-| avg_daily_views_7d | DOUBLE | views_gained_7d / days_covered_7d: a simple average of daily increases ("average daily views", acceptable under the policy guide) |
+| days_covered_7d | BIGINT | Days those increases actually cover, rounded from real hours (fewer than 7 early in tracking) |
+| avg_daily_views_7d | DOUBLE | views_gained_7d divided by the real elapsed time in days (hours / 24): a simple average of daily increases ("average daily views", acceptable under the policy guide) |
 | rank_last_day_in_channel, rank_7d_in_channel | BIGINT | Rank by the two increases **within the channel only**. NULL when the increase is NULL |
 
 ### `mart_channel_views_split`

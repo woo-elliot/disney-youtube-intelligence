@@ -216,7 +216,10 @@ GROUP BY ALL;
 -- ---------------------------------------------------------------------------
 -- Powers the "What's moving now" page. One row per video in the latest snapshot.
 -- Window sums use views_gained, so a missed day is still counted once (its gain is
--- folded into the next row); days_covered_7d says how many days the sum really spans.
+-- folded into the next row). hours_covered_7d is the real time between the snapshots
+-- behind that sum (runs are 21-35 hours apart, not exactly 24); days_covered_7d is the
+-- same span rounded to whole days. For a new release both start at the channel's last
+-- snapshot before it was published.
 -- avg_daily_views_7d is a simple average of daily increases, which the API policy
 -- guide lists as acceptable ("average daily views"). Ranks are WITHIN one channel.
 CREATE OR REPLACE TABLE mart_video_movers AS
@@ -230,8 +233,8 @@ w AS (
         MAX(f.views_gained)             FILTER (WHERE f.snapshot_date = ls.d)          AS views_gained_last_day,
         MAX(f.days_since_prev_snapshot) FILTER (WHERE f.snapshot_date = ls.d)          AS last_day_span_days,
         CAST(SUM(f.views_gained)        FILTER (WHERE f.snapshot_date > ls.d - 7) AS BIGINT) AS views_gained_7d,
-        CAST(SUM(f.days_since_prev_snapshot) FILTER (WHERE f.snapshot_date > ls.d - 7
-                                                     AND f.views_gained IS NOT NULL) AS BIGINT) AS days_covered_7d,
+        SUM(f.hours_since_prev_snapshot) FILTER (WHERE f.snapshot_date > ls.d - 7
+                                                 AND f.views_gained IS NOT NULL)        AS hours_covered_7d,
         ANY_VALUE(ls.d)                                                                 AS as_of_date
     FROM fact_video_daily f, ls
     GROUP BY f.video_id
@@ -252,8 +255,8 @@ SELECT
     w.views_gained_last_day,
     w.last_day_span_days,
     w.views_gained_7d,
-    w.days_covered_7d,
-    w.views_gained_7d / NULLIF(w.days_covered_7d, 0)                     AS avg_daily_views_7d,
+    CAST(ROUND(w.hours_covered_7d / 24.0) AS BIGINT)                     AS days_covered_7d,
+    w.views_gained_7d * 24.0 / NULLIF(w.hours_covered_7d, 0)            AS avg_daily_views_7d,
     CASE WHEN w.views_gained_last_day IS NOT NULL THEN
         RANK() OVER (PARTITION BY d.channel_id, (w.views_gained_last_day IS NOT NULL)
                      ORDER BY w.views_gained_last_day DESC) END          AS rank_last_day_in_channel,

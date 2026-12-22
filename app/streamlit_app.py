@@ -69,6 +69,37 @@ def no_colons(text):
     return re.sub(r";|(?<!\d):|:(?!\d)", ",", str(text)).replace(",,", ",")
 
 
+NICE_COLS = {"days_covered_7d": "Days counted (of 7)", "views_gained_last_day": "Views gained (last day)", "brand": "Channel", "channel_title": "Channel"}
+NICE_WORDS = {"utc": "(UTC)", "pt": "(PT)", "7d": "(7 days)", "30d": "(30 days)", "1d": "(1 day)", "pct": "%", "avg": "average",
+              "n": "number of", "id": "ID", "yt": "YouTube"}
+
+
+def nice_col(c):
+    """published_date_utc -> Published date (UTC), n_shorts -> Number of shorts."""
+    if c in NICE_COLS:
+        return NICE_COLS[c]
+    words = [NICE_WORDS.get(w, w) for w in str(c).lower().split("_") if w]
+    s = " ".join(words) or str(c)
+    return s[0].upper() + s[1:]
+
+
+def tidy_table(df):
+    """Hide ID columns, put view/subscriber counts right after the first column, readable names."""
+    keep = [c for c in df.columns if not str(c).lower().endswith("_id")] or list(df.columns)
+    first, rest = keep[:1], keep[1:]
+    metric = [c for c in rest if any(k in str(c).lower() for k in ("view", "subscriber"))]
+    df = df[first + metric + [c for c in rest if c not in metric]]
+    return df.rename(columns={c: nice_col(c) for c in df.columns})
+
+
+def nice_text(text, columns):
+    """Swap raw column names in Claude's explanation for the names shown in the table."""
+    for c in sorted(map(str, columns), key=len, reverse=True):
+        if "_" in c:
+            text = re.sub(rf"\b{re.escape(c)}\b", nice_col(c), text)
+    return text
+
+
 def secret(name, default=None):
     try:
         return st.secrets.get(name, os.environ.get(name, default))
@@ -285,13 +316,16 @@ if res:
            "error": ("hmm", "coral")}.get(res["kind"], ("", ""))
     st.markdown(f"<div class='card'><span class='pill {tag[1]}'>{tag[0]}</span>"
                 f"<div class='answer' style='margin-top:.5rem'><b>{html.escape(res['question'])}</b></div>"
-                f"<div style='color:var(--mute);margin-top:.3rem'>{html.escape(no_colons(res.get('explanation') or ''))}</div></div>",
+                f"<div style='color:var(--mute);margin-top:.3rem'>{html.escape(no_colons(nice_text(res.get('explanation') or '', res['df'].columns if res.get('df') is not None else [])))}</div></div>",
                 unsafe_allow_html=True)
     if res.get("df") is not None:
         if len(res["df"]):
-            df = res["df"]
-            fmt = {c: st.column_config.NumberColumn(format="localized") for c in df.columns
-                   if pd.api.types.is_numeric_dtype(df[c]) and not c.lower().endswith(("year", "hour", "_id"))}
+            raw = res["df"]
+            fmt = {nice_col(c): st.column_config.NumberColumn(format="localized") for c in raw.columns
+                   if pd.api.types.is_numeric_dtype(raw[c]) and not str(c).lower().endswith(("year", "hour", "_id"))}
+            df = tidy_table(raw)
+            if len(df.columns) > 3:   # wide answer: keep the first column in view while scrolling sideways
+                fmt[df.columns[0]] = st.column_config.Column(pinned=True)
             st.dataframe(df, hide_index=True, use_container_width=True, column_config=fmt)
         else:
             st.info("No rows came back.")

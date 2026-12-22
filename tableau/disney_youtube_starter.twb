@@ -1970,6 +1970,7 @@
       <column caption='Views gained (tracked videos)' datatype='integer' default-format='n#,##0;-#,##0' name='[tracked_views_gained]' role='measure' type='quantitative' />
       <column caption='Public videos' datatype='integer' default-format='n#,##0;-#,##0' name='[video_count]' role='measure' type='quantitative' />
       <column caption='Videos added (net)' datatype='integer' default-format='n#,##0;-#,##0' name='[videos_added]' role='measure' type='quantitative' />
+      <column caption='Videos added, last 7 days (net)' datatype='integer' default-format='n#,##0;-#,##0' name='[Calc_videos_added_7d]' role='measure' type='quantitative'><calculation class='tableau' formula='{ FIXED [brand] : SUM(IF [snapshot_date] &gt; {FIXED : MAX([snapshot_date])} - 7 THEN [videos_added] END) }' /></column>
       <column-instance column='[Calc_is_selected]' derivation='None' name='[none:Calc_is_selected:nk]' pivot='key' type='nominal' />
       <layout dim-ordering='alphabetic' measure-ordering='alphabetic' show-structure='true' />
       <style>
@@ -3277,11 +3278,11 @@
             <column-instance column='[total_views]' derivation='Sum' name='[sum:total_views:qk]' pivot='key' type='quantitative' />
             <column-instance column='[total_views_gained]' derivation='Sum' name='[sum:total_views_gained:qk]' pivot='key' type='quantitative' />
             <column-instance column='[video_count]' derivation='Sum' name='[sum:video_count:qk]' pivot='key' type='quantitative' />
-            <column-instance column='[videos_added]' derivation='Sum' name='[sum:videos_added:qk]' pivot='key' type='quantitative' />
+            <column-instance column='[Calc_videos_added_7d]' derivation='Sum' name='[sum:Calc_videos_added_7d:qk]' pivot='key' type='quantitative' />
             <column caption='Total views' datatype='integer' default-format='n#,##0,,.0M;-#,##0,,.0M' name='[total_views]' role='measure' type='quantitative' />
             <column caption='Views gained (channel)' datatype='integer' default-format='n#,##0;-#,##0' name='[total_views_gained]' role='measure' type='quantitative' />
             <column caption='Public videos' datatype='integer' default-format='n#,##0;-#,##0' name='[video_count]' role='measure' type='quantitative' />
-            <column caption='Videos added (net)' datatype='integer' default-format='n#,##0;-#,##0' name='[videos_added]' role='measure' type='quantitative' />
+            <column caption='Videos added, last 7 days (net)' datatype='integer' default-format='n#,##0;-#,##0' name='[Calc_videos_added_7d]' role='measure' type='quantitative'><calculation class='tableau' formula='{ FIXED [brand] : SUM(IF [snapshot_date] &gt; {FIXED : MAX([snapshot_date])} - 7 THEN [videos_added] END) }' /></column>
           </datasource-dependencies>
           <filter class='categorical' column='[federated.brand_daily].[:Measure Names]'>
             <groupfilter function='union' user:op='manual'>
@@ -3289,7 +3290,7 @@
               <groupfilter function='member' level='[:Measure Names]' member='&quot;[federated.brand_daily].[sum:total_views:qk]&quot;' />
               <groupfilter function='member' level='[:Measure Names]' member='&quot;[federated.brand_daily].[sum:video_count:qk]&quot;' />
               <groupfilter function='member' level='[:Measure Names]' member='&quot;[federated.brand_daily].[sum:total_views_gained:qk]&quot;' />
-              <groupfilter function='member' level='[:Measure Names]' member='&quot;[federated.brand_daily].[sum:videos_added:qk]&quot;' />
+              <groupfilter function='member' level='[:Measure Names]' member='&quot;[federated.brand_daily].[sum:Calc_videos_added_7d:qk]&quot;' />
             </groupfilter>
           </filter>
           <manual-sort column='[federated.brand_daily].[:Measure Names]' direction='ASC'>
@@ -3298,7 +3299,7 @@
               <bucket>&quot;[federated.brand_daily].[sum:total_views:qk]&quot;</bucket>
               <bucket>&quot;[federated.brand_daily].[sum:video_count:qk]&quot;</bucket>
               <bucket>&quot;[federated.brand_daily].[sum:total_views_gained:qk]&quot;</bucket>
-              <bucket>&quot;[federated.brand_daily].[sum:videos_added:qk]&quot;</bucket>
+              <bucket>&quot;[federated.brand_daily].[sum:Calc_videos_added_7d:qk]&quot;</bucket>
             </dictionary>
           </manual-sort>
           <filter class='categorical' column='[federated.brand_daily].[none:Calc_is_selected:nk]'>

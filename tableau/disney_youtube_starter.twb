@@ -5576,7 +5576,7 @@
           <zoom type='entire-view' />
         </viewpoint>
         <viewpoint name='P1 · Channel tiles'>
-          <zoom type='entire-view' />
+          <zoom type='fit-width' />
         </viewpoint>
         <viewpoint name='P1 · Daily views gained'>
           <zoom type='entire-view' />
@@ -5650,7 +5650,7 @@
           <zoom type='entire-view' />
         </viewpoint>
         <viewpoint name='P3 · Title features'>
-          <zoom type='entire-view' />
+          <zoom type='fit-width' />
         </viewpoint>
       </viewpoints>
       <active id='64' />
@@ -5686,7 +5686,7 @@
           <zoom type='fit-width' />
         </viewpoint>
         <viewpoint name='P5 · Retention timeline'>
-          <zoom type='entire-view' />
+          <zoom type='fit-width' />
         </viewpoint>
         <viewpoint name='P5 · Validation checks'>
           <zoom type='fit-width' />

@@ -4875,11 +4875,6 @@
           </zone-style>
         </zone>
       </zones>
-      <devicelayouts>
-        <devicelayout name='Tablet'>
-          <size sizing-mode='automatic' />
-        </devicelayout>
-      </devicelayouts>
       <simple-id uuid='{E8AD9B5F-D9F1-47CF-AE79-8134A8734A05}' />
     </dashboard>
     <dashboard name='2. Release performance'>
@@ -5046,11 +5041,6 @@
           </zone-style>
         </zone>
       </zones>
-      <devicelayouts>
-        <devicelayout name='Tablet'>
-          <size sizing-mode='automatic' />
-        </devicelayout>
-      </devicelayouts>
       <simple-id uuid='{7D9DDF8E-AB5F-4EF8-9C29-F78E8A75DA2A}' />
     </dashboard>
     <dashboard name='3. Format &amp; timing'>
@@ -5243,11 +5233,6 @@
           </zone-style>
         </zone>
       </zones>
-      <devicelayouts>
-        <devicelayout name='Tablet'>
-          <size sizing-mode='automatic' />
-        </devicelayout>
-      </devicelayouts>
       <simple-id uuid='{54F2F3D4-6200-4860-A404-1AD384798849}' />
     </dashboard>
     <dashboard name='4. What&apos;s moving now'>
@@ -5445,11 +5430,6 @@
           </zone-style>
         </zone>
       </zones>
-      <devicelayouts>
-        <devicelayout name='Tablet'>
-          <size sizing-mode='automatic' />
-        </devicelayout>
-      </devicelayouts>
       <simple-id uuid='{60728226-BE34-4F5C-8244-40FC4481577F}' />
     </dashboard>
     <dashboard name='5. Data health'>
@@ -5611,11 +5591,6 @@
           </zone-style>
         </zone>
       </zones>
-      <devicelayouts>
-        <devicelayout name='Tablet'>
-          <size sizing-mode='automatic' />
-        </devicelayout>
-      </devicelayouts>
       <simple-id uuid='{0A31473B-C2D5-4BFF-8B47-A436AF081179}' />
     </dashboard>
   </dashboards>

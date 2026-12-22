@@ -82,6 +82,9 @@ def restyle(t):
                            r"<format attr='font-size' value='20' />\1", t[i:j]) + t[j:]
     # 9. text fit: widen cut-off table columns, shorten long headers, tidy "Data as of"
     t = fit_text(t)
+    # No Tablet layout: Tableau Public picks it on most laptops (screen height under ~800 px) and stretches
+    # the page to the window, leaving gaps beside rows of fixed-width charts. Every screen gets the 1200x800 page.
+    t = re.sub(r"\s*<devicelayouts>.*?</devicelayouts>", "", t, flags=re.S)
     # 10. colors (case-insensitive hex)
     for old, new in COLORS.items():
         t = re.sub(re.escape(old), new, t, flags=re.I)

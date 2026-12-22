@@ -682,8 +682,7 @@ def build_dashboards(root):
             y += NOTE_H
         text(page, FOOTER, 0, y, 100, 100 - y, 8, color="#666666")
         card_style(base, page, header, cards)
-        dl = ET.SubElement(ET.SubElement(d, "devicelayouts"), "devicelayout", name="Tablet")
-        ET.SubElement(dl, "size", {"sizing-mode": "automatic"})
+        # no Tablet device layout: on laptops it stretched the page and left gaps (see restyle.py)
 
 
 # Color legend under these charts: sheet -> (data source, field)

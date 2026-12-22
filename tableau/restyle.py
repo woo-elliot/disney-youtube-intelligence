@@ -36,6 +36,11 @@ COLORS = {  # old -> new (palette slots and their ramps; status colors and grays
 # Row lists that Tableau squeezes to fit their card ("Entire view"). "Fit width" keeps normal row
 # height, so a list that doesn't fit gets a scroll bar instead of overlapping labels.
 SCROLL_SHEETS = ["P1 · Channel tiles", "P3 · Title features", "P5 · Retention timeline"]
+# Short lists that left half their card empty: "Entire view" stretches the rows to fill it.
+FILL_SHEETS = ["P5 · Validation checks"]
+# Big-number tiles that also carry a title: 24 pt cut the numbers off, so only page 1's tiles get 24.
+SMALL_KPI_SHEETS = ["P4 · KPI: views gained", "P5 · KPI tiles"]
+NAV_BUTTON_PX = 236   # 5 buttons across the ~1192 px nav bar (was 156: the right 40% sat empty)
 
 
 def restyle(t):
@@ -61,7 +66,21 @@ def restyle(t):
     # 5. long row lists scroll instead of squeezing
     for name in SCROLL_SHEETS:
         t = re.sub(rf"(<viewpoint name='{re.escape(name)}'>\s*<zoom type=)'entire-view'", r"\1'fit-width'", t)
-    # 6. colors (case-insensitive hex)
+    # 6. nav buttons span the bar
+    t = re.sub(r"<zone fixed-size='\d+'( h='\d+' id='\d+' is-fixed='true' type-v2='dashboard-object') w='\d+'",
+               lambda m: f"<zone fixed-size='{NAV_BUTTON_PX}'{m.group(1)} w='{round(NAV_BUTTON_PX / 1200 * 100000)}'", t)
+    # 7. short lists fill their card
+    for name in FILL_SHEETS:
+        t = re.sub(rf"(<viewpoint name='{re.escape(name)}'>\s*<zoom type=)'fit-width'", r"\1'entire-view'", t)
+    # 8. titled KPI tiles keep 20 pt
+    for name in SMALL_KPI_SHEETS:
+        i = t.find(f"<worksheet name='{name}'")
+        if i < 0:
+            continue
+        j = t.index("</worksheet>", i)
+        t = t[:i] + re.sub(r"<format attr='font-size' value='24' />(\s*<format attr='font-family' value='Georgia' />)",
+                           r"<format attr='font-size' value='20' />\1", t[i:j]) + t[j:]
+    # 9. colors (case-insensitive hex)
     for old, new in COLORS.items():
         t = re.sub(re.escape(old), new, t, flags=re.I)
     return t

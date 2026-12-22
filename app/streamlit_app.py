@@ -66,7 +66,7 @@ PLAYFUL_NO = [
 
 def no_colons(text):
     """Shown text has no ':' or ';' (Elliot's style). Times like 10:00 keep theirs."""
-    return re.sub(r"(?<!\d)[:;](?!\d)", ",", str(text)).replace(",,", ",")
+    return re.sub(r";|(?<!\d):|:(?!\d)", ",", str(text)).replace(",,", ",")
 
 
 def secret(name, default=None):
@@ -244,9 +244,12 @@ left = per_visitor - ss.asked
 with st.form("ask", clear_on_submit=False, border=False):
     question = st.text_input("Your question", max_chars=MAX_QUESTION, label_visibility="collapsed",
                              placeholder="e.g. Which Pixar videos gained the most views yesterday?")
-    go = st.form_submit_button(f"Ask Claude  ·  {max(left, 0)} left", disabled=left <= 0)
+    # fixed label + key: a label that changes after each question makes Streamlit treat the button as new,
+    # so the next click was lost and had to be repeated
+    go = st.form_submit_button("Ask Claude", key="ask_go", disabled=left <= 0)
+    left_note = st.empty()
 
-if go and question.strip():
+if go and question.strip() and ss.asked < per_visitor:
     if not secret("ANTHROPIC_API_KEY"):
         ss.result = {"kind": "error", "question": question, "explanation": "Live asking is off right now. The examples still work!"}
     elif not reserve(budget):
@@ -271,8 +274,9 @@ if go and question.strip():
             ss.result = {"kind": "error", "question": question, "explanation": f"Something broke. {e}"}
         finally:
             settle(cost)
-elif left <= 0:
-    st.caption("You've used your live questions for this visit. The examples are unlimited.")
+left = per_visitor - ss.asked
+left_note.caption(f"{left} live question{'s' if left != 1 else ''} left this visit · examples are unlimited" if left > 0
+                  else "You've used your live questions for this visit. The examples are unlimited.")
 
 res = ss.result
 if res:

@@ -164,9 +164,12 @@ def build_meta():
 
 
 @st.cache_data
-def examples():
-    items = yaml.safe_load((ROOT / "llm" / "eval" / "questions.yaml").read_text())
-    by_id = {q["id"]: q for q in items}
+def eval_questions():
+    return yaml.safe_load((ROOT / "llm" / "eval" / "questions.yaml").read_text())
+
+
+def examples():   # labels read fresh from EXAMPLES, so a label edit shows without a cache clear
+    by_id = {q["id"]: q for q in eval_questions()}
     return [(by_id[i], label) for i, label in EXAMPLES.items() if i in by_id]
 
 

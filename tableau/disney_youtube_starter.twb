@@ -4123,7 +4123,7 @@
         </view>
         <style>
           <style-rule element='cell'>
-            <format attr='font-size' value='24' />
+            <format attr='font-size' value='20' />
             <format attr='font-family' value='Georgia' />
             <format attr='color' value='#1B1B1F' />
             <format attr='text-align' value='center' />
@@ -4405,7 +4405,7 @@
         </view>
         <style>
           <style-rule element='cell'>
-            <format attr='font-size' value='24' />
+            <format attr='font-size' value='20' />
             <format attr='font-family' value='Georgia' />
             <format attr='color' value='#1B1B1F' />
             <format attr='text-align' value='center' />
@@ -4700,35 +4700,35 @@
               </zone-style>
             </zone>
             <zone fixed-size='36' h='4500' id='9' is-fixed='true' param='horz' type-v2='layout-flow' w='99334' x='333' y='10000'>
-              <zone fixed-size='156' h='4500' id='10' is-fixed='true' type-v2='dashboard-object' w='13000' x='333' y='10000'>
+              <zone fixed-size='236' h='4500' id='10' is-fixed='true' type-v2='dashboard-object' w='19667' x='333' y='10000'>
                 <button action='tabdoc:goto-sheet window-id=&quot;{AB84AC4B-61D5-5C90-975A-7ABB26ED084E}&quot;' button-type='text'>
                   <button-visual-state>
                     <caption>● Overview</caption>
                   </button-visual-state>
                 </button>
               </zone>
-              <zone fixed-size='156' h='4500' id='11' is-fixed='true' type-v2='dashboard-object' w='13000' x='13333' y='10000'>
+              <zone fixed-size='236' h='4500' id='11' is-fixed='true' type-v2='dashboard-object' w='19667' x='13333' y='10000'>
                 <button action='tabdoc:goto-sheet window-id=&quot;{FF47055E-7B7C-5EA7-B635-06D3CDE3C42F}&quot;' button-type='text'>
                   <button-visual-state>
                     <caption>Releases</caption>
                   </button-visual-state>
                 </button>
               </zone>
-              <zone fixed-size='156' h='4500' id='12' is-fixed='true' type-v2='dashboard-object' w='13000' x='26333' y='10000'>
+              <zone fixed-size='236' h='4500' id='12' is-fixed='true' type-v2='dashboard-object' w='19667' x='26333' y='10000'>
                 <button action='tabdoc:goto-sheet window-id=&quot;{6C9FCC63-D1CF-5CFD-8F78-B49E071EFAE5}&quot;' button-type='text'>
                   <button-visual-state>
                     <caption>Format &amp; timing</caption>
                   </button-visual-state>
                 </button>
               </zone>
-              <zone fixed-size='156' h='4500' id='13' is-fixed='true' type-v2='dashboard-object' w='13000' x='39333' y='10000'>
+              <zone fixed-size='236' h='4500' id='13' is-fixed='true' type-v2='dashboard-object' w='19667' x='39333' y='10000'>
                 <button action='tabdoc:goto-sheet window-id=&quot;{E9C6BFFC-7ABA-58EF-A1DE-0A81D633C28E}&quot;' button-type='text'>
                   <button-visual-state>
                     <caption>Moving now</caption>
                   </button-visual-state>
                 </button>
               </zone>
-              <zone fixed-size='156' h='4500' id='14' is-fixed='true' type-v2='dashboard-object' w='13000' x='52333' y='10000'>
+              <zone fixed-size='236' h='4500' id='14' is-fixed='true' type-v2='dashboard-object' w='19667' x='52333' y='10000'>
                 <button action='tabdoc:goto-sheet window-id=&quot;{8C4C5224-95BE-5791-B67C-FBA93C864826}&quot;' button-type='text'>
                   <button-visual-state>
                     <caption>Data health</caption>
@@ -4893,35 +4893,35 @@
               </zone-style>
             </zone>
             <zone fixed-size='36' h='4500' id='33' is-fixed='true' param='horz' type-v2='layout-flow' w='99334' x='333' y='10000'>
-              <zone fixed-size='156' h='4500' id='34' is-fixed='true' type-v2='dashboard-object' w='13000' x='333' y='10000'>
+              <zone fixed-size='236' h='4500' id='34' is-fixed='true' type-v2='dashboard-object' w='19667' x='333' y='10000'>
                 <button action='tabdoc:goto-sheet window-id=&quot;{AB84AC4B-61D5-5C90-975A-7ABB26ED084E}&quot;' button-type='text'>
                   <button-visual-state>
                     <caption>Overview</caption>
                   </button-visual-state>
                 </button>
               </zone>
-              <zone fixed-size='156' h='4500' id='35' is-fixed='true' type-v2='dashboard-object' w='13000' x='13333' y='10000'>
+              <zone fixed-size='236' h='4500' id='35' is-fixed='true' type-v2='dashboard-object' w='19667' x='13333' y='10000'>
                 <button action='tabdoc:goto-sheet window-id=&quot;{FF47055E-7B7C-5EA7-B635-06D3CDE3C42F}&quot;' button-type='text'>
                   <button-visual-state>
                     <caption>● Releases</caption>
                   </button-visual-state>
                 </button>
               </zone>
-              <zone fixed-size='156' h='4500' id='36' is-fixed='true' type-v2='dashboard-object' w='13000' x='26333' y='10000'>
+              <zone fixed-size='236' h='4500' id='36' is-fixed='true' type-v2='dashboard-object' w='19667' x='26333' y='10000'>
                 <button action='tabdoc:goto-sheet window-id=&quot;{6C9FCC63-D1CF-5CFD-8F78-B49E071EFAE5}&quot;' button-type='text'>
                   <button-visual-state>
                     <caption>Format &amp; timing</caption>
                   </button-visual-state>
                 </button>
               </zone>
-              <zone fixed-size='156' h='4500' id='37' is-fixed='true' type-v2='dashboard-object' w='13000' x='39333' y='10000'>
+              <zone fixed-size='236' h='4500' id='37' is-fixed='true' type-v2='dashboard-object' w='19667' x='39333' y='10000'>
                 <button action='tabdoc:goto-sheet window-id=&quot;{E9C6BFFC-7ABA-58EF-A1DE-0A81D633C28E}&quot;' button-type='text'>
                   <button-visual-state>
                     <caption>Moving now</caption>
                   </button-visual-state>
                 </button>
               </zone>
-              <zone fixed-size='156' h='4500' id='38' is-fixed='true' type-v2='dashboard-object' w='13000' x='52333' y='10000'>
+              <zone fixed-size='236' h='4500' id='38' is-fixed='true' type-v2='dashboard-object' w='19667' x='52333' y='10000'>
                 <button action='tabdoc:goto-sheet window-id=&quot;{8C4C5224-95BE-5791-B67C-FBA93C864826}&quot;' button-type='text'>
                   <button-visual-state>
                     <caption>Data health</caption>
@@ -5064,35 +5064,35 @@
               </zone-style>
             </zone>
             <zone fixed-size='36' h='4500' id='55' is-fixed='true' param='horz' type-v2='layout-flow' w='99334' x='333' y='10000'>
-              <zone fixed-size='156' h='4500' id='56' is-fixed='true' type-v2='dashboard-object' w='13000' x='333' y='10000'>
+              <zone fixed-size='236' h='4500' id='56' is-fixed='true' type-v2='dashboard-object' w='19667' x='333' y='10000'>
                 <button action='tabdoc:goto-sheet window-id=&quot;{AB84AC4B-61D5-5C90-975A-7ABB26ED084E}&quot;' button-type='text'>
                   <button-visual-state>
                     <caption>Overview</caption>
                   </button-visual-state>
                 </button>
               </zone>
-              <zone fixed-size='156' h='4500' id='57' is-fixed='true' type-v2='dashboard-object' w='13000' x='13333' y='10000'>
+              <zone fixed-size='236' h='4500' id='57' is-fixed='true' type-v2='dashboard-object' w='19667' x='13333' y='10000'>
                 <button action='tabdoc:goto-sheet window-id=&quot;{FF47055E-7B7C-5EA7-B635-06D3CDE3C42F}&quot;' button-type='text'>
                   <button-visual-state>
                     <caption>Releases</caption>
                   </button-visual-state>
                 </button>
               </zone>
-              <zone fixed-size='156' h='4500' id='58' is-fixed='true' type-v2='dashboard-object' w='13000' x='26333' y='10000'>
+              <zone fixed-size='236' h='4500' id='58' is-fixed='true' type-v2='dashboard-object' w='19667' x='26333' y='10000'>
                 <button action='tabdoc:goto-sheet window-id=&quot;{6C9FCC63-D1CF-5CFD-8F78-B49E071EFAE5}&quot;' button-type='text'>
                   <button-visual-state>
                     <caption>● Format &amp; timing</caption>
                   </button-visual-state>
                 </button>
               </zone>
-              <zone fixed-size='156' h='4500' id='59' is-fixed='true' type-v2='dashboard-object' w='13000' x='39333' y='10000'>
+              <zone fixed-size='236' h='4500' id='59' is-fixed='true' type-v2='dashboard-object' w='19667' x='39333' y='10000'>
                 <button action='tabdoc:goto-sheet window-id=&quot;{E9C6BFFC-7ABA-58EF-A1DE-0A81D633C28E}&quot;' button-type='text'>
                   <button-visual-state>
                     <caption>Moving now</caption>
                   </button-visual-state>
                 </button>
               </zone>
-              <zone fixed-size='156' h='4500' id='60' is-fixed='true' type-v2='dashboard-object' w='13000' x='52333' y='10000'>
+              <zone fixed-size='236' h='4500' id='60' is-fixed='true' type-v2='dashboard-object' w='19667' x='52333' y='10000'>
                 <button action='tabdoc:goto-sheet window-id=&quot;{8C4C5224-95BE-5791-B67C-FBA93C864826}&quot;' button-type='text'>
                   <button-visual-state>
                     <caption>Data health</caption>
@@ -5276,35 +5276,35 @@
               </zone-style>
             </zone>
             <zone fixed-size='36' h='4500' id='82' is-fixed='true' param='horz' type-v2='layout-flow' w='99334' x='333' y='10000'>
-              <zone fixed-size='156' h='4500' id='83' is-fixed='true' type-v2='dashboard-object' w='13000' x='333' y='10000'>
+              <zone fixed-size='236' h='4500' id='83' is-fixed='true' type-v2='dashboard-object' w='19667' x='333' y='10000'>
                 <button action='tabdoc:goto-sheet window-id=&quot;{AB84AC4B-61D5-5C90-975A-7ABB26ED084E}&quot;' button-type='text'>
                   <button-visual-state>
                     <caption>Overview</caption>
                   </button-visual-state>
                 </button>
               </zone>
-              <zone fixed-size='156' h='4500' id='84' is-fixed='true' type-v2='dashboard-object' w='13000' x='13333' y='10000'>
+              <zone fixed-size='236' h='4500' id='84' is-fixed='true' type-v2='dashboard-object' w='19667' x='13333' y='10000'>
                 <button action='tabdoc:goto-sheet window-id=&quot;{FF47055E-7B7C-5EA7-B635-06D3CDE3C42F}&quot;' button-type='text'>
                   <button-visual-state>
                     <caption>Releases</caption>
                   </button-visual-state>
                 </button>
               </zone>
-              <zone fixed-size='156' h='4500' id='85' is-fixed='true' type-v2='dashboard-object' w='13000' x='26333' y='10000'>
+              <zone fixed-size='236' h='4500' id='85' is-fixed='true' type-v2='dashboard-object' w='19667' x='26333' y='10000'>
                 <button action='tabdoc:goto-sheet window-id=&quot;{6C9FCC63-D1CF-5CFD-8F78-B49E071EFAE5}&quot;' button-type='text'>
                   <button-visual-state>
                     <caption>Format &amp; timing</caption>
                   </button-visual-state>
                 </button>
               </zone>
-              <zone fixed-size='156' h='4500' id='86' is-fixed='true' type-v2='dashboard-object' w='13000' x='39333' y='10000'>
+              <zone fixed-size='236' h='4500' id='86' is-fixed='true' type-v2='dashboard-object' w='19667' x='39333' y='10000'>
                 <button action='tabdoc:goto-sheet window-id=&quot;{E9C6BFFC-7ABA-58EF-A1DE-0A81D633C28E}&quot;' button-type='text'>
                   <button-visual-state>
                     <caption>● Moving now</caption>
                   </button-visual-state>
                 </button>
               </zone>
-              <zone fixed-size='156' h='4500' id='87' is-fixed='true' type-v2='dashboard-object' w='13000' x='52333' y='10000'>
+              <zone fixed-size='236' h='4500' id='87' is-fixed='true' type-v2='dashboard-object' w='19667' x='52333' y='10000'>
                 <button action='tabdoc:goto-sheet window-id=&quot;{8C4C5224-95BE-5791-B67C-FBA93C864826}&quot;' button-type='text'>
                   <button-visual-state>
                     <caption>Data health</caption>
@@ -5435,35 +5435,35 @@
               </zone-style>
             </zone>
             <zone fixed-size='36' h='4500' id='107' is-fixed='true' param='horz' type-v2='layout-flow' w='99334' x='333' y='10000'>
-              <zone fixed-size='156' h='4500' id='108' is-fixed='true' type-v2='dashboard-object' w='13000' x='333' y='10000'>
+              <zone fixed-size='236' h='4500' id='108' is-fixed='true' type-v2='dashboard-object' w='19667' x='333' y='10000'>
                 <button action='tabdoc:goto-sheet window-id=&quot;{AB84AC4B-61D5-5C90-975A-7ABB26ED084E}&quot;' button-type='text'>
                   <button-visual-state>
                     <caption>Overview</caption>
                   </button-visual-state>
                 </button>
               </zone>
-              <zone fixed-size='156' h='4500' id='109' is-fixed='true' type-v2='dashboard-object' w='13000' x='13333' y='10000'>
+              <zone fixed-size='236' h='4500' id='109' is-fixed='true' type-v2='dashboard-object' w='19667' x='13333' y='10000'>
                 <button action='tabdoc:goto-sheet window-id=&quot;{FF47055E-7B7C-5EA7-B635-06D3CDE3C42F}&quot;' button-type='text'>
                   <button-visual-state>
                     <caption>Releases</caption>
                   </button-visual-state>
                 </button>
               </zone>
-              <zone fixed-size='156' h='4500' id='110' is-fixed='true' type-v2='dashboard-object' w='13000' x='26333' y='10000'>
+              <zone fixed-size='236' h='4500' id='110' is-fixed='true' type-v2='dashboard-object' w='19667' x='26333' y='10000'>
                 <button action='tabdoc:goto-sheet window-id=&quot;{6C9FCC63-D1CF-5CFD-8F78-B49E071EFAE5}&quot;' button-type='text'>
                   <button-visual-state>
                     <caption>Format &amp; timing</caption>
                   </button-visual-state>
                 </button>
               </zone>
-              <zone fixed-size='156' h='4500' id='111' is-fixed='true' type-v2='dashboard-object' w='13000' x='39333' y='10000'>
+              <zone fixed-size='236' h='4500' id='111' is-fixed='true' type-v2='dashboard-object' w='19667' x='39333' y='10000'>
                 <button action='tabdoc:goto-sheet window-id=&quot;{E9C6BFFC-7ABA-58EF-A1DE-0A81D633C28E}&quot;' button-type='text'>
                   <button-visual-state>
                     <caption>Moving now</caption>
                   </button-visual-state>
                 </button>
               </zone>
-              <zone fixed-size='156' h='4500' id='112' is-fixed='true' type-v2='dashboard-object' w='13000' x='52333' y='10000'>
+              <zone fixed-size='236' h='4500' id='112' is-fixed='true' type-v2='dashboard-object' w='19667' x='52333' y='10000'>
                 <button action='tabdoc:goto-sheet window-id=&quot;{8C4C5224-95BE-5791-B67C-FBA93C864826}&quot;' button-type='text'>
                   <button-visual-state>
                     <caption>● Data health</caption>
@@ -5690,7 +5690,7 @@
           <zoom type='fit-width' />
         </viewpoint>
         <viewpoint name='P5 · Validation checks'>
-          <zoom type='fit-width' />
+          <zoom type='entire-view' />
         </viewpoint>
       </viewpoints>
       <active id='117' />

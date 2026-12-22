@@ -35,6 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import duckdb  # noqa: E402
 import cloud_data  # noqa: E402
+import topics  # noqa: E402
 from llm import ask as agent  # noqa: E402
 from llm.sql_guard import WAREHOUSE, SqlRejected, connect, run_query  # noqa: E402
 
@@ -227,6 +228,82 @@ for i, (q, label) in enumerate(examples()):
                          "df": query(q["gold_sql"]), "explanation": ""}
         except Exception as e:
             ss.result = {"kind": "error", "question": q["question"], "explanation": str(e)}
+
+st.markdown("### What's hot right now  <span class='kicker'>free · topics from video titles</span>", unsafe_allow_html=True)
+
+
+@st.cache_data(ttl=REFRESH_HOURS * 3600)
+def channels():
+    con = open_db()
+    try:
+        return [r[0] for r in con.execute("SELECT DISTINCT brand FROM mart_video_movers ORDER BY 1").fetchall()]
+    finally:
+        con.close()
+
+
+@st.cache_data(ttl=REFRESH_HOURS * 3600)
+def hot_topics(brand, window):
+    con = open_db()
+    try:
+        return topics.trending(con, brand, window)
+    finally:
+        con.close()
+
+
+@st.cache_data(ttl=REFRESH_HOURS * 3600)
+def topic_search(term, window):
+    con = open_db()
+    try:
+        return topics.search(con, term, window)
+    finally:
+        con.close()
+
+
+def yt(video_id):
+    return f"https://www.youtube.com/watch?v={video_id}"
+
+
+tab_hot, tab_find = st.tabs(["🔥 Trending topics", "🔎 Search a topic"])
+with tab_hot:
+    c1, c2 = st.columns([3, 2])
+    chans = channels()
+    brand = c1.selectbox("Channel", chans, index=chans.index("Marvel Entertainment") if "Marvel Entertainment" in chans else 0)
+    window = c2.radio("Window", list(topics.WINDOWS), index=1, horizontal=True, key="hot_window")
+    hot = hot_topics(brand, window)
+    if hot:
+        df = pd.DataFrame([{"Topic": h["topic"], "Views gained": h["views_gained"], "Videos": h["videos"],
+                            "Biggest video": h["top_video"], "Watch": yt(h["top_video_id"])} for h in hot])
+        st.dataframe(df, hide_index=True, use_container_width=True, column_config={
+            "Views gained": st.column_config.ProgressColumn(format="localized", min_value=0,
+                                                            max_value=int(df["Views gained"].max()) or 1),
+            "Watch": st.column_config.LinkColumn(display_text="▶"),
+        })
+        st.caption(f"Phrases that appear in 3+ {brand} video titles, ranked by the views those videos gained "
+                   f"({window.lower()}). Ranked within this channel only.")
+    else:
+        st.info("Not enough recent views to call any topics yet.")
+
+with tab_find:
+    c1, c2 = st.columns([3, 2])
+    term = c1.text_input("Topic", max_chars=60, placeholder="Try Doomsday, Grogu, Toy Story, Percy Jackson…")
+    window2 = c2.radio("Window", list(topics.WINDOWS), index=1, horizontal=True, key="find_window")
+    if term.strip():
+        found = topic_search(term.strip(), window2)
+        if not found:
+            st.info(f"No tracked video titles mention “{term.strip()}”.")
+        for f in found:
+            st.markdown(f"<div class='card' style='padding:.7rem 1rem;margin:.4rem 0'><b>{html.escape(f['brand'])}</b> "
+                        f"<span class='pill'>{f['videos']} video{'s' if f['videos'] != 1 else ''}</span>"
+                        f"<span class='pill sun'>+{f['views_gained']:,} views ({window2.lower()})</span></div>",
+                        unsafe_allow_html=True)
+            with st.expander(f"Top {len(f['top'])} in {f['brand']}"):
+                st.dataframe(pd.DataFrame([{"Video": v["title"], "Views gained": v["views_gained"], "Watch": yt(v["video_id"])}
+                                           for v in f["top"]]),
+                             hide_index=True, use_container_width=True,
+                             column_config={"Views gained": st.column_config.NumberColumn(format="localized"),
+                                            "Watch": st.column_config.LinkColumn(display_text="▶")})
+        if found:
+            st.caption("Channels are listed A–Z, not ranked or added together: YouTube's API policy for this project.")
 
 st.markdown("### Or ask your own", unsafe_allow_html=True)
 left = per_visitor - ss.asked

@@ -3596,6 +3596,7 @@
             </view>
             <mark class='Bar' />
             <encodings>
+              <text column='[federated.release].[sum:latest_views:qk]' />
               <color column='[federated.release].[none:format:nk]' />
               <lod column='[federated.release].[none:video_id:nk]' />
               <tooltip column='[federated.release].[attr:content_type:nk]' />
@@ -3604,6 +3605,14 @@
               <tooltip column='[federated.release].[sum:views_day_7:qk]' />
             </encodings>
             <style>
+              <style-rule element='mark'>
+                <format attr='mark-labels-show' value='true' />
+                <format attr='mark-labels-cull' value='true' />
+              </style-rule>
+              <style-rule element='label'>
+                <format attr='font-size' value='8' />
+                <format attr='color' value='#6E6A63' />
+              </style-rule>
               <style-rule element='pane'>
                 <format attr='aspect' value='0' />
               </style-rule>

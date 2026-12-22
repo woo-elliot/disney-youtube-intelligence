@@ -82,6 +82,7 @@ def restyle(t):
                            r"<format attr='font-size' value='20' />\1", t[i:j]) + t[j:]
     # 9. text fit: widen cut-off table columns, shorten long headers, tidy "Data as of"
     t = fit_text(t)
+    t = label_bar_ends(t)
     # No Tablet layout: Tableau Public picks it on most laptops (screen height under ~800 px) and stretches
     # the page to the window, leaving gaps beside rows of fixed-width charts. Every screen gets the 1200x800 page.
     t = re.sub(r"\s*<devicelayouts>.*?</devicelayouts>", "", t, flags=re.S)
@@ -161,6 +162,31 @@ def _add_format(seg, element, fmt):
     if rule in seg:
         return seg.replace(rule, rule + "\n            " + fmt, 1)
     return seg.replace("<style>", f"<style>\n          {rule}\n            {fmt}\n          </style-rule>", 1)
+
+
+BAR_LABEL_SHEETS = {"P2 · Day-7 views by video": "[federated.release].[sum:latest_views:qk]"}
+
+
+def label_bar_ends(t):
+    """View count at the end of each bar: one huge video sets the axis, so the rest are short bars."""
+    for sheet, field in BAR_LABEL_SHEETS.items():
+        i, j = _sheet_span(t, sheet)
+        seg = t[i:j]
+        if f"<text column='{field}' />" not in seg:
+            seg = seg.replace("            <encodings>\n", f"            <encodings>\n              <text column='{field}' />\n", 1)
+        if "mark-labels-show" not in seg:
+            seg = seg.replace("              <style-rule element='pane'>",
+                              "              <style-rule element='mark'>\n"
+                              "                <format attr='mark-labels-show' value='true' />\n"
+                              "                <format attr='mark-labels-cull' value='true' />\n"
+                              "              </style-rule>\n"
+                              "              <style-rule element='label'>\n"
+                              "                <format attr='font-size' value='8' />\n"
+                              "                <format attr='color' value='#6E6A63' />\n"
+                              "              </style-rule>\n"
+                              "              <style-rule element='pane'>", 1)
+        t = t[:i] + seg + t[j:]
+    return t
 
 
 def fit_text(t):

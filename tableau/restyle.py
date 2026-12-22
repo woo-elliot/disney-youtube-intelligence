@@ -33,6 +33,11 @@ COLORS = {  # old -> new (palette slots and their ramps; status colors and grays
 }
 
 
+# Row lists that Tableau squeezes to fit their card ("Entire view"). "Fit width" keeps normal row
+# height, so a list that doesn't fit gets a scroll bar instead of overlapping labels.
+SCROLL_SHEETS = ["P1 · Channel tiles", "P3 · Title features", "P5 · Retention timeline"]
+
+
 def restyle(t):
     # 1. page titles: kicker line + big Georgia title
     t = re.sub(r"<run bold='true' fontcolor='#191919' fontsize='18'>([^<]*)</run>",
@@ -53,7 +58,10 @@ def restyle(t):
             z = z.replace("<format attr='border-width' value='0' />", "<format attr='border-width' value='1' />")
         return z
     t = re.sub(r"<zone-style>.*?</zone-style>", card, t, flags=re.S)
-    # 5. colors (case-insensitive hex)
+    # 5. long row lists scroll instead of squeezing
+    for name in SCROLL_SHEETS:
+        t = re.sub(rf"(<viewpoint name='{re.escape(name)}'>\s*<zoom type=)'entire-view'", r"\1'fit-width'", t)
+    # 6. colors (case-insensitive hex)
     for old, new in COLORS.items():
         t = re.sub(re.escape(old), new, t, flags=re.I)
     return t

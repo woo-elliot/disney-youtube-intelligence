@@ -8,8 +8,13 @@ A small, end-to-end version of a brand analytics BI stack built on **public YouT
 
 ## Live demo
 
-**Ask the data:** _(Streamlit link added after deploy)_. Pick an example question (free) or type your own; Claude writes
+**Ask the data:** [ask-disney-youtube.streamlit.app](https://ask-disney-youtube.streamlit.app). Pick an example question (free) or type your own; Claude writes
 read-only SQL against today's warehouse and shows the query. Live questions are rate-limited and budget-capped.
+
+**What's hot right now** (free, no AI, `app/topics.py`): *Trending topics* ranks the phrases in one channel's video titles
+(franchises, shows, characters such as "Avengers: Doomsday" or "Ahsoka") by the views those videos gained in the last day or
+7 days. *Search a topic* finds every tracked video whose title mentions a word, channel by channel. Following the project's
+data rule, topics are ranked only within a channel, and the search lists channels A-Z without ranking or adding them together.
 How it's hosted, and how it stays inside the 30-day data rule: [app/README.md](app/README.md).
 
 ## Status

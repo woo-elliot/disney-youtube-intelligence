@@ -28,3 +28,10 @@ read-only SQL query, and the answer table comes from the warehouse. Claude sees 
 ```bash
 .venv/bin/streamlit run app/streamlit_app.py     # uses data/warehouse.duckdb; no token needed
 ```
+
+## What's hot right now
+
+`topics.py` (no AI, no cost): trending topics within one channel (1-3 word title phrases in 3+ videos, scored by
+views gained in the window; filler words, the channel's own name and ordinary English single words are dropped, and
+overlapping phrases merged) and a title search listed channel by channel, A-Z. `common_words.txt.gz` is the lowercase
+part of the public-domain Webster's 2nd word list (`/usr/share/dict/web2`). Tests: `tests/test_topics.py`.

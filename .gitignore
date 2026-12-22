@@ -49,3 +49,9 @@ llm/eval/results/
 
 # Tableau Hyper engine log (older runs of make_public_twbx.py wrote it here)
 hyperd*.log
+
+# Streamlit secrets (API keys)
+.streamlit/secrets.toml
+
+# restyle.py backups
+*.before_restyle_*.twb

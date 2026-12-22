@@ -1,0 +1,300 @@
+"""Ask the Disney YouTube data a question: the public, hosted version of ask-page/.
+
+    streamlit run app/streamlit_app.py
+
+Same agent and guardrails as llm/ask.py (Claude sees the schema, never the data; one read-only
+SELECT; allowlisted tables; 1,000 rows; 10 s). What this page adds for strangers on the internet:
+  * Example questions run their hand-written SQL from the eval set: free, no Claude call.
+  * Live questions spend the owner's Claude credits, so they are capped: QUESTIONS_PER_VISITOR
+    per browser session and DAILY_BUDGET_USD across everyone (estimated cost is reserved before
+    a call and the real cost booked after). Set a hard monthly limit in the Anthropic console too.
+  * Data: on Streamlit Cloud the warehouse is rebuilt from the GitHub Actions artifacts every
+    REFRESH_HOURS (app/cloud_data.py), so nothing older than 30 days is ever served.
+
+Secrets (Streamlit Cloud > App settings > Secrets, or .streamlit/secrets.toml locally):
+    ANTHROPIC_API_KEY, GITHUB_TOKEN (read-only Actions), GITHUB_REPO,
+    optional DAILY_BUDGET_USD (default 1.00), QUESTIONS_PER_VISITOR (default 3)
+"""
+import html
+import json
+import os
+import time
+import sys
+import threading
+from datetime import date, datetime, timezone
+from decimal import Decimal
+from pathlib import Path
+
+import pandas as pd
+import streamlit as st
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import duckdb  # noqa: E402
+import cloud_data  # noqa: E402
+from llm import ask as agent  # noqa: E402
+from llm.sql_guard import WAREHOUSE, SqlRejected, connect, run_query  # noqa: E402
+
+REFRESH_HOURS = 6
+MAX_QUESTION = 300
+RESERVE_USD = 0.10          # held back from the daily budget while a question runs (cold-cache question ≈ $0.07)
+SPEND_FILE = Path(os.environ.get("TMPDIR", "/tmp")) / "disney_ask_spend.json"
+
+EXAMPLES = {   # eval id -> short button label (the full question shows with the answer)
+    "q04": "📈 Disney+'s top 10 movers today",
+    "q06": "🦸 Marvel's best day-7 starts",
+    "q08": "⏱️ Hulu: Shorts vs long-form",
+    "q14": "🎬 Do \"Trailer\" titles win? (Star Wars)",
+    "q15": "🧩 Where Disney's views came from today",
+    "q17": "🆕 Star Wars uploads this week",
+    "q18": "🕰️ Pixar's luckiest upload slot",
+    "q01": "🐟 Pixar's subscriber count",
+    "q09": "🎢 Disney Parks videos by type",
+    "q11": "🧹 When must this data be deleted?",
+}
+PLAYFUL_NO = [
+    ("Which channel has the most subscribers?", "Cross-channel rankings are against YouTube's API policy."),
+    ("What's the engagement rate on Pixar trailers?", "Derived metrics like ratios aren't allowed without YouTube's OK."),
+    ("Delete all the Hulu rows.", "Read-only. Always."),
+]
+
+
+def secret(name, default=None):
+    try:
+        return st.secrets.get(name, os.environ.get(name, default))
+    except Exception:   # no secrets.toml at all
+        return os.environ.get(name, default)
+
+
+st.set_page_config(page_title="Ask the Disney YouTube data", page_icon="🎬", layout="centered")
+
+st.markdown("""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap');
+:root { --ink:#1B1B1F; --cream:#FAF6EE; --coral:#FF5A36; --sun:#FFD23F; --sky:#7CC4FF; --mute:#6E6A63; }
+html, body, [class*="css"], .stMarkdown, .stTextInput input, button { font-family:'Space Grotesk', sans-serif !important; }
+.stApp { background: var(--cream); }
+h1, h2, h3 { font-family:'Instrument Serif', serif !important; font-weight:400 !important; letter-spacing:-0.01em; }
+.hero h1 { font-size: 3.1rem; line-height:1.02; margin:0; }
+.hero h1 em { color: var(--coral); }
+.kicker { font-family:'JetBrains Mono', monospace; font-size:.75rem; letter-spacing:.12em; text-transform:uppercase; color:var(--mute); }
+.pill { display:inline-block; font-family:'JetBrains Mono', monospace; font-size:.72rem; padding:.15rem .55rem;
+        border:1.5px solid var(--ink); border-radius:999px; margin:.15rem .25rem .15rem 0; background:#fff; }
+.pill.sun { background: var(--sun); } .pill.sky { background: var(--sky); } .pill.coral { background: var(--coral); color:#fff; border-color:var(--coral); }
+.card { background:#fff; border:1.5px solid var(--ink); border-radius:18px; padding:1rem 1.2rem; box-shadow:5px 5px 0 var(--ink); margin:.6rem 0 1rem; }
+.answer { font-size:1.08rem; }
+.foot { color:var(--mute); font-size:.8rem; margin-top:2.5rem; border-top:1px dashed #cfc8bb; padding-top:.8rem; }
+div[data-testid="stButton"] button { border:1.5px solid var(--ink); border-radius:999px; background:#fff; box-shadow:3px 3px 0 var(--ink);
+        transition: transform .08s ease, box-shadow .08s ease; }
+div[data-testid="stButton"] button:hover { transform: translate(-1px,-1px); box-shadow:4px 4px 0 var(--coral); border-color:var(--ink); color:var(--ink); }
+div[data-testid="stButton"] button:active { transform: translate(2px,2px); box-shadow:1px 1px 0 var(--ink); }
+.stTextInput input { border:1.5px solid var(--ink) !important; border-radius:14px !important; background:#fff !important; }
+</style>
+""", unsafe_allow_html=True)
+
+
+# ---------- data ----------
+
+@st.cache_resource
+def locks():
+    """Process-wide locks (module globals are re-created on every Streamlit rerun)."""
+    return {"refresh": threading.Lock(), "budget": threading.Lock()}
+
+
+@st.cache_resource(ttl=REFRESH_HOURS * 3600, show_spinner="Pulling the latest snapshots…")
+def refresh_data():
+    """Rebuild from artifacts when a token is set; otherwise use the local warehouse as it is."""
+    token, repo = secret("GITHUB_TOKEN"), secret("GITHUB_REPO", "woo-elliot/disney-youtube-intelligence")
+    info = {"source": "local", "ok": True, "log": ""}
+    if token:
+        with locks()["refresh"]:
+            try:
+                cloud_data.pull_artifacts(repo, token)
+                info["ok"], info["log"] = cloud_data.build()
+                info["source"] = "artifacts"
+            except Exception as e:   # keep serving the last good warehouse if GitHub hiccups
+                info["ok"], info["log"] = False, f"refresh failed: {e}"
+    return info
+
+
+def open_db():
+    """A rebuild swaps the warehouse file for a few seconds every REFRESH_HOURS: retry once."""
+    try:
+        return connect()
+    except Exception:
+        time.sleep(3)
+        return connect()
+
+
+def query(sql):
+    con = open_db()
+    try:
+        r = run_query(con, sql)
+        return pd.DataFrame([[plain(v) for v in row] for row in r.rows], columns=r.columns)
+    finally:
+        con.close()
+
+
+def plain(v):
+    if isinstance(v, Decimal):
+        return float(v)
+    if isinstance(v, (datetime, date)):
+        return v.isoformat()[:16].replace("T", " ")
+    return v
+
+
+@st.cache_data(ttl=REFRESH_HOURS * 3600)
+def build_meta():
+    try:
+        df = query("SELECT last_snapshot, snapshot_days, refresh_or_remove_by FROM meta_build")
+        return df.iloc[0].to_dict()
+    except Exception:
+        return {}
+
+
+@st.cache_data
+def examples():
+    items = yaml.safe_load((ROOT / "llm" / "eval" / "questions.yaml").read_text())
+    by_id = {q["id"]: q for q in items}
+    return [(by_id[i], label) for i, label in EXAMPLES.items() if i in by_id]
+
+
+# ---------- budget ----------
+
+def _spend():
+    today = datetime.now(timezone.utc).date().isoformat()
+    try:
+        d = json.loads(SPEND_FILE.read_text())
+    except Exception:
+        d = {}
+    return d if d.get("day") == today else {"day": today, "usd": 0.0, "n": 0}
+
+
+def reserve(budget):
+    with locks()["budget"]:
+        d = _spend()
+        if d["usd"] + RESERVE_USD > budget:
+            return False
+        d["usd"] += RESERVE_USD
+        SPEND_FILE.write_text(json.dumps(d))
+        return True
+
+
+def settle(actual):
+    with locks()["budget"]:
+        d = _spend()
+        d["usd"] = max(0.0, d["usd"] - RESERVE_USD + actual)
+        d["n"] += 1
+        SPEND_FILE.write_text(json.dumps(d))
+
+
+# ---------- page ----------
+
+info = refresh_data()
+meta = build_meta()
+budget = float(secret("DAILY_BUDGET_USD", 1.0))
+per_visitor = int(secret("QUESTIONS_PER_VISITOR", 3))
+ss = st.session_state
+ss.setdefault("asked", 0)
+ss.setdefault("result", None)
+
+st.markdown(f"""
+<div class="hero">
+  <div class="kicker">public YouTube stats · 10 Disney-owned channels · ≤30 days</div>
+  <h1>Ask the data <em>anything</em>*</h1>
+  <div style="color:var(--mute);margin-top:.35rem">*anything YouTube's API rules allow. Claude writes the SQL; it never sees a single number.</div>
+  <div style="margin-top:.8rem">
+    <span class="pill sun">latest snapshot {meta.get('last_snapshot', '—')}</span>
+    <span class="pill sky">{meta.get('snapshot_days', '—')} days tracked</span>
+    <span class="pill">DuckDB · Claude API · guardrails in code</span>
+  </div>
+</div>
+""", unsafe_allow_html=True)
+
+if not info["ok"]:
+    st.warning("Today's refresh hit a snag (a validation check or GitHub). Showing the last good data.")
+
+st.write("")
+st.markdown("### Try one of these  <span class='kicker'>free · runs saved SQL on today's data</span>", unsafe_allow_html=True)
+cols = st.columns(2)
+for i, (q, label) in enumerate(examples()):
+    if cols[i % 2].button(label, key=f"ex_{q['id']}", help=q["question"], use_container_width=True):
+        try:
+            ss.result = {"kind": "example", "question": q["question"], "sql": q["gold_sql"].strip(),
+                         "df": query(q["gold_sql"]), "explanation": ""}
+        except Exception as e:
+            ss.result = {"kind": "error", "question": q["question"], "explanation": str(e)}
+
+st.markdown("### Or ask your own", unsafe_allow_html=True)
+left = per_visitor - ss.asked
+with st.form("ask", clear_on_submit=False, border=False):
+    question = st.text_input("Your question", max_chars=MAX_QUESTION, label_visibility="collapsed",
+                             placeholder="e.g. Which Pixar videos gained the most views yesterday?")
+    go = st.form_submit_button(f"Ask Claude  ·  {max(left, 0)} left", disabled=left <= 0)
+
+if go and question.strip():
+    if not secret("ANTHROPIC_API_KEY"):
+        ss.result = {"kind": "error", "question": question, "explanation": "Live asking is off right now. The examples still work!"}
+    elif not reserve(budget):
+        ss.result = {"kind": "error", "question": question,
+                     "explanation": "Today's question budget is used up 🫠  The examples above still work, and the budget resets at midnight UTC."}
+    else:
+        os.environ["ANTHROPIC_API_KEY"] = secret("ANTHROPIC_API_KEY")
+        ss.asked += 1
+        cost = 0.0
+        try:
+            with st.spinner("Claude is writing SQL…"):
+                con = open_db()
+                try:
+                    r = agent.ask(question.strip(), con=con)
+                finally:
+                    con.close()
+            cost = r.cost_usd
+            df = pd.DataFrame([[plain(v) for v in row] for row in r.rows], columns=r.columns) if r.status == "answered" else None
+            ss.result = {"kind": r.status, "question": question, "sql": r.sql, "df": df,
+                         "explanation": r.explanation or r.stop, "attempts": len(r.attempts)}
+        except Exception as e:
+            ss.result = {"kind": "error", "question": question, "explanation": f"Something broke: {e}"}
+        finally:
+            settle(cost)
+elif left <= 0:
+    st.caption("You've used your live questions for this visit. The examples are unlimited.")
+
+res = ss.result
+if res:
+    tag = {"example": ("saved SQL", "sun"), "answered": ("Claude wrote this", "sky"),
+           "refused": ("politely declined", "coral"), "cannot_answer": ("not in the data", "coral"),
+           "error": ("hmm", "coral")}.get(res["kind"], ("", ""))
+    st.markdown(f"<div class='card'><span class='pill {tag[1]}'>{tag[0]}</span>"
+                f"<div class='answer' style='margin-top:.5rem'><b>{html.escape(res['question'])}</b></div>"
+                f"<div style='color:var(--mute);margin-top:.3rem'>{html.escape(res.get('explanation') or '')}</div></div>",
+                unsafe_allow_html=True)
+    if res.get("df") is not None:
+        if len(res["df"]):
+            df = res["df"]
+            fmt = {c: st.column_config.NumberColumn(format="localized") for c in df.columns
+                   if pd.api.types.is_numeric_dtype(df[c]) and not c.lower().endswith(("year", "hour", "_id"))}
+            st.dataframe(df, hide_index=True, use_container_width=True, column_config=fmt)
+        else:
+            st.info("No rows came back.")
+    if res.get("sql"):
+        with st.expander("Show the SQL"):
+            st.code(res["sql"], language="sql")
+
+with st.expander("What it says no to (on purpose)"):
+    for q, why in PLAYFUL_NO:
+        st.markdown(f"**“{q}”** → {why}")
+    st.markdown("Guardrails live in code, not just the prompt: one read-only SELECT, 16 allowlisted tables, "
+                "file access off, 1,000-row cap, 10-second timeout, max 3 SQL attempts. "
+                "It scored **30/30** on a graded eval (20 answerable, 10 that must be declined).")
+
+st.markdown("""
+<div class="foot">
+Source: YouTube Data API (public statistics, deleted after 30 days per YouTube's API policies).
+Independent portfolio project by Elliot Woo, not affiliated with or endorsed by The Walt Disney Company.
+<a href="https://github.com/woo-elliot/disney-youtube-intelligence">Code on GitHub</a>.
+</div>
+""", unsafe_allow_html=True)

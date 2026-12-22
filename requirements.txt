@@ -6,3 +6,4 @@ pandas>=2.2           # tabular handling before writing Parquet
 pyarrow>=17.0         # Parquet read/write
 duckdb>=1.1           # local warehouse (single file)
 anthropic>=2.14       # Phase 5: NL-to-SQL agent (llm/ask.py); needs server-side fallbacks support
+streamlit>=1.40     # hosted "Ask the data" page (app/streamlit_app.py)

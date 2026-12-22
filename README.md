@@ -4,6 +4,14 @@ A small, end-to-end version of a brand analytics BI stack built on **public YouT
 
 > **Disclaimer:** This is an independent portfolio project using publicly available data from the YouTube Data API v3. It is not affiliated with, sponsored by, or endorsed by The Walt Disney Company or any of its brands. Brand names are used only to identify public channels. No logos or trademarked artwork are used.
 
+**Try it:** [Ask the data, live](#live-demo) (plain-English questions → SQL) · [Tableau dashboard](#dashboard)
+
+## Live demo
+
+**Ask the data:** _(Streamlit link added after deploy)_. Pick an example question (free) or type your own; Claude writes
+read-only SQL against today's warehouse and shows the query. Live questions are rate-limited and budget-capped.
+How it's hosted, and how it stays inside the 30-day data rule: [app/README.md](app/README.md).
+
 ## Status
 
 | Phase | What | Status |
@@ -79,6 +87,7 @@ Five pages, each one channel at a time: **1. Portfolio overview**, **2. Release 
 
 - Build steps: [docs/tableau_build_guide.md](docs/tableau_build_guide.md) · Design standard: [docs/dashboard_ux_style_guide.md](docs/dashboard_ux_style_guide.md)
 - Tableau Public link: _(added after the first publish)_
+- Look (Dec 2026): cream page, outlined white cards, Georgia titles. Applied to the saved workbook by `tableau/restyle.py`.
 
 ## LLM evaluation
 

@@ -16,6 +16,7 @@ Secrets (Streamlit Cloud > App settings > Secrets, or .streamlit/secrets.toml lo
     optional DAILY_BUDGET_USD (default 1.00), QUESTIONS_PER_VISITOR (default 3)
 """
 import html
+import re
 import json
 import os
 import time
@@ -47,7 +48,7 @@ SPEND_FILE = Path(os.environ.get("TMPDIR", "/tmp")) / "disney_ask_spend.json"
 EXAMPLES = {   # eval id -> short button label (the full question shows with the answer)
     "q04": "📈 Disney+'s top 10 movers today",
     "q06": "🦸 Marvel's best day-7 starts",
-    "q08": "⏱️ Hulu: Shorts vs long-form",
+    "q08": "⏱️ Hulu Shorts vs long-form",
     "q14": "🎬 Do \"Trailer\" titles win? (Star Wars)",
     "q15": "🧩 Where Disney's views came from today",
     "q17": "🆕 Star Wars uploads this week",
@@ -61,6 +62,11 @@ PLAYFUL_NO = [
     ("What's the engagement rate on Pixar trailers?", "Derived metrics like ratios aren't allowed without YouTube's OK."),
     ("Delete all the Hulu rows.", "Read-only. Always."),
 ]
+
+
+def no_colons(text):
+    """Shown text has no ':' or ';' (Elliot's style). Times like 10:00 keep theirs."""
+    return re.sub(r"(?<!\d)[:;](?!\d)", ",", str(text)).replace(",,", ",")
 
 
 def secret(name, default=None):
@@ -207,7 +213,7 @@ st.markdown(f"""
 <div class="hero">
   <div class="kicker">public YouTube stats · 10 Disney-owned channels · ≤30 days</div>
   <h1>Ask the data <em>anything</em>*</h1>
-  <div style="color:var(--mute);margin-top:.35rem">*anything YouTube's API rules allow. Claude writes the SQL; it never sees a single number.</div>
+  <div style="color:var(--mute);margin-top:.35rem">*anything YouTube's API rules allow. Claude writes the SQL and never sees a single number.</div>
   <div style="margin-top:.8rem">
     <span class="pill sun">latest snapshot {meta.get('last_snapshot', '—')}</span>
     <span class="pill sky">{meta.get('snapshot_days', '—')} days tracked</span>
@@ -304,7 +310,7 @@ with tab_find:
                              column_config={"Views gained": st.column_config.NumberColumn(format="localized"),
                                             "Watch": st.column_config.LinkColumn(display_text="▶")})
         if found:
-            st.caption("Channels are listed A–Z, not ranked or added together: YouTube's API policy for this project.")
+            st.caption("Channels are listed A–Z, not ranked or added together, per YouTube's API policy for this project.")
 
 st.markdown("### Or ask your own", unsafe_allow_html=True)
 left = per_visitor - ss.asked
@@ -335,7 +341,7 @@ if go and question.strip():
             ss.result = {"kind": r.status, "question": question, "sql": r.sql, "df": df,
                          "explanation": r.explanation or r.stop, "attempts": len(r.attempts)}
         except Exception as e:
-            ss.result = {"kind": "error", "question": question, "explanation": f"Something broke: {e}"}
+            ss.result = {"kind": "error", "question": question, "explanation": f"Something broke. {e}"}
         finally:
             settle(cost)
 elif left <= 0:
@@ -348,7 +354,7 @@ if res:
            "error": ("hmm", "coral")}.get(res["kind"], ("", ""))
     st.markdown(f"<div class='card'><span class='pill {tag[1]}'>{tag[0]}</span>"
                 f"<div class='answer' style='margin-top:.5rem'><b>{html.escape(res['question'])}</b></div>"
-                f"<div style='color:var(--mute);margin-top:.3rem'>{html.escape(res.get('explanation') or '')}</div></div>",
+                f"<div style='color:var(--mute);margin-top:.3rem'>{html.escape(no_colons(res.get('explanation') or ''))}</div></div>",
                 unsafe_allow_html=True)
     if res.get("df") is not None:
         if len(res["df"]):
@@ -365,13 +371,13 @@ if res:
 with st.expander("What it says no to (on purpose)"):
     for q, why in PLAYFUL_NO:
         st.markdown(f"**“{q}”** → {why}")
-    st.markdown("Guardrails live in code, not just the prompt: one read-only SELECT, 16 allowlisted tables, "
+    st.markdown("Guardrails live in code, not just the prompt. One read-only SELECT, 16 allowlisted tables, "
                 "file access off, 1,000-row cap, 10-second timeout, max 3 SQL attempts. "
                 "It scored **30/30** on a graded eval (20 answerable, 10 that must be declined).")
 
 st.markdown("""
 <div class="foot">
-Source: YouTube Data API (public statistics, deleted after 30 days per YouTube's API policies).
+Data from the YouTube Data API (public statistics, deleted after 30 days per YouTube's API policies).
 Independent portfolio project by Elliot Woo, not affiliated with or endorsed by The Walt Disney Company.
 <a href="https://github.com/woo-elliot/disney-youtube-intelligence">Code on GitHub</a>.
 </div>

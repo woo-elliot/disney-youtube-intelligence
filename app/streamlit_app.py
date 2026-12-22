@@ -236,6 +236,70 @@ for i, (q, label) in enumerate(examples()):
         except Exception as e:
             ss.result = {"kind": "error", "question": q["question"], "explanation": str(e)}
 
+st.markdown("### Or ask your own", unsafe_allow_html=True)
+left = per_visitor - ss.asked
+with st.form("ask", clear_on_submit=False, border=False):
+    question = st.text_input("Your question", max_chars=MAX_QUESTION, label_visibility="collapsed",
+                             placeholder="e.g. Which Pixar videos gained the most views yesterday?")
+    go = st.form_submit_button(f"Ask Claude  ·  {max(left, 0)} left", disabled=left <= 0)
+
+if go and question.strip():
+    if not secret("ANTHROPIC_API_KEY"):
+        ss.result = {"kind": "error", "question": question, "explanation": "Live asking is off right now. The examples still work!"}
+    elif not reserve(budget):
+        ss.result = {"kind": "error", "question": question,
+                     "explanation": "Today's question budget is used up 🫠  The examples above still work, and the budget resets at midnight UTC."}
+    else:
+        os.environ["ANTHROPIC_API_KEY"] = secret("ANTHROPIC_API_KEY")
+        ss.asked += 1
+        cost = 0.0
+        try:
+            with st.spinner("Claude is writing SQL…"):
+                con = open_db()
+                try:
+                    r = agent.ask(question.strip(), con=con)
+                finally:
+                    con.close()
+            cost = r.cost_usd
+            df = pd.DataFrame([[plain(v) for v in row] for row in r.rows], columns=r.columns) if r.status == "answered" else None
+            ss.result = {"kind": r.status, "question": question, "sql": r.sql, "df": df,
+                         "explanation": r.explanation or r.stop, "attempts": len(r.attempts)}
+        except Exception as e:
+            ss.result = {"kind": "error", "question": question, "explanation": f"Something broke. {e}"}
+        finally:
+            settle(cost)
+elif left <= 0:
+    st.caption("You've used your live questions for this visit. The examples are unlimited.")
+
+res = ss.result
+if res:
+    tag = {"example": ("saved SQL", "sun"), "answered": ("Claude wrote this", "sky"),
+           "refused": ("politely declined", "coral"), "cannot_answer": ("not in the data", "coral"),
+           "error": ("hmm", "coral")}.get(res["kind"], ("", ""))
+    st.markdown(f"<div class='card'><span class='pill {tag[1]}'>{tag[0]}</span>"
+                f"<div class='answer' style='margin-top:.5rem'><b>{html.escape(res['question'])}</b></div>"
+                f"<div style='color:var(--mute);margin-top:.3rem'>{html.escape(no_colons(res.get('explanation') or ''))}</div></div>",
+                unsafe_allow_html=True)
+    if res.get("df") is not None:
+        if len(res["df"]):
+            df = res["df"]
+            fmt = {c: st.column_config.NumberColumn(format="localized") for c in df.columns
+                   if pd.api.types.is_numeric_dtype(df[c]) and not c.lower().endswith(("year", "hour", "_id"))}
+            st.dataframe(df, hide_index=True, use_container_width=True, column_config=fmt)
+        else:
+            st.info("No rows came back.")
+    if res.get("sql"):
+        with st.expander("Show the SQL"):
+            st.code(res["sql"], language="sql")
+
+with st.expander("What it says no to (on purpose)"):
+    for q, why in PLAYFUL_NO:
+        st.markdown(f"**“{q}”** → {why}")
+    st.markdown("Guardrails live in code, not just the prompt. One read-only SELECT, 16 allowlisted tables, "
+                "file access off, 1,000-row cap, 10-second timeout, max 3 SQL attempts. "
+                "It scored **30/30** on a graded eval (20 answerable, 10 that must be declined).")
+
+
 st.markdown("### What's hot right now  <span class='kicker'>free · topics from video titles</span>", unsafe_allow_html=True)
 
 
@@ -311,69 +375,6 @@ with tab_find:
                                             "Watch": st.column_config.LinkColumn(display_text="▶")})
         if found:
             st.caption("Channels are listed A–Z, not ranked or added together, per YouTube's API policy for this project.")
-
-st.markdown("### Or ask your own", unsafe_allow_html=True)
-left = per_visitor - ss.asked
-with st.form("ask", clear_on_submit=False, border=False):
-    question = st.text_input("Your question", max_chars=MAX_QUESTION, label_visibility="collapsed",
-                             placeholder="e.g. Which Pixar videos gained the most views yesterday?")
-    go = st.form_submit_button(f"Ask Claude  ·  {max(left, 0)} left", disabled=left <= 0)
-
-if go and question.strip():
-    if not secret("ANTHROPIC_API_KEY"):
-        ss.result = {"kind": "error", "question": question, "explanation": "Live asking is off right now. The examples still work!"}
-    elif not reserve(budget):
-        ss.result = {"kind": "error", "question": question,
-                     "explanation": "Today's question budget is used up 🫠  The examples above still work, and the budget resets at midnight UTC."}
-    else:
-        os.environ["ANTHROPIC_API_KEY"] = secret("ANTHROPIC_API_KEY")
-        ss.asked += 1
-        cost = 0.0
-        try:
-            with st.spinner("Claude is writing SQL…"):
-                con = open_db()
-                try:
-                    r = agent.ask(question.strip(), con=con)
-                finally:
-                    con.close()
-            cost = r.cost_usd
-            df = pd.DataFrame([[plain(v) for v in row] for row in r.rows], columns=r.columns) if r.status == "answered" else None
-            ss.result = {"kind": r.status, "question": question, "sql": r.sql, "df": df,
-                         "explanation": r.explanation or r.stop, "attempts": len(r.attempts)}
-        except Exception as e:
-            ss.result = {"kind": "error", "question": question, "explanation": f"Something broke. {e}"}
-        finally:
-            settle(cost)
-elif left <= 0:
-    st.caption("You've used your live questions for this visit. The examples are unlimited.")
-
-res = ss.result
-if res:
-    tag = {"example": ("saved SQL", "sun"), "answered": ("Claude wrote this", "sky"),
-           "refused": ("politely declined", "coral"), "cannot_answer": ("not in the data", "coral"),
-           "error": ("hmm", "coral")}.get(res["kind"], ("", ""))
-    st.markdown(f"<div class='card'><span class='pill {tag[1]}'>{tag[0]}</span>"
-                f"<div class='answer' style='margin-top:.5rem'><b>{html.escape(res['question'])}</b></div>"
-                f"<div style='color:var(--mute);margin-top:.3rem'>{html.escape(no_colons(res.get('explanation') or ''))}</div></div>",
-                unsafe_allow_html=True)
-    if res.get("df") is not None:
-        if len(res["df"]):
-            df = res["df"]
-            fmt = {c: st.column_config.NumberColumn(format="localized") for c in df.columns
-                   if pd.api.types.is_numeric_dtype(df[c]) and not c.lower().endswith(("year", "hour", "_id"))}
-            st.dataframe(df, hide_index=True, use_container_width=True, column_config=fmt)
-        else:
-            st.info("No rows came back.")
-    if res.get("sql"):
-        with st.expander("Show the SQL"):
-            st.code(res["sql"], language="sql")
-
-with st.expander("What it says no to (on purpose)"):
-    for q, why in PLAYFUL_NO:
-        st.markdown(f"**“{q}”** → {why}")
-    st.markdown("Guardrails live in code, not just the prompt. One read-only SELECT, 16 allowlisted tables, "
-                "file access off, 1,000-row cap, 10-second timeout, max 3 SQL attempts. "
-                "It scored **30/30** on a graded eval (20 answerable, 10 that must be declined).")
 
 st.markdown("""
 <div class="foot">

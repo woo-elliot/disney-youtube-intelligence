@@ -55,7 +55,7 @@ ET.register_namespace("user", USER_NS)
 U = "{%s}" % USER_NS
 
 # Palette slots (docs/dashboard_ux_style_guide.md, section 3)
-S1, S2, S3, S4, S5, S6, GRAY = "#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#b4b4b4"
+S1, S2, S3, S4, S5, S6, GRAY = "#2F6BFF", "#FF5A36", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#b4b4b4"
 SEGMENT_COLORS = {"New release (0-30 days)": S1, "All-time top 50": S2,
                   "Other recent (31-365 days)": S3, "Untracked older catalog": GRAY}
 FORMAT_COLORS = {"Long-form": S1, "Short": S2}
@@ -64,8 +64,8 @@ SOURCE_COLORS = {"cloud": S1, "local": S2}
 
 # Sequential ramps (light -> dark) in each format's own hue, so color keeps meaning
 # long-form = blue, Shorts = orange on every page
-RAMP_BLUE = ["#dcebfb", "#8dbdf0", "#257de0", "#174f8f"]
-RAMP_ORANGE = ["#fde6d5", "#f8ab7a", "#f47230", "#a8461a"]
+RAMP_BLUE = ["#E4EAFF", "#A9BBFF", "#2F6BFF", "#1F3FCC"]
+RAMP_ORANGE = ["#FFE3DB", "#FFA48F", "#FF5A36", "#B3260B"]
 
 # Color maps per data source: field -> {value: color}. Booleans are unquoted buckets.
 DS_COLORS = {

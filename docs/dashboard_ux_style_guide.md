@@ -34,6 +34,10 @@
 
 ## 3. Color
 
+> **Dec 2026 restyle** (`tableau/restyle.py`): slot 1 is now `#2F6BFF` (was `#257de0`) and slot 2 is coral `#FF5A36`
+> (was `#f47230`), with matching ramps; the page is cream `#FAF6EE`, cards are white with a 1 px `#1B1B1F` outline, and
+> titles use Georgia. Slots keep their meaning. Re-run the palette validator before changing these again.
+
 Colors come from the **validated reference palette** of the data-viz method this project uses. Its categorical order was tested for colorblind safety (worst adjacent-pair difference under simulated color-vision deficiency ΔE 11.8, target ≥ 8; normal-vision ΔE 20.5, floor ≥ 15). The palettes are installed in Tableau from `docs/tableau/Preferences.tps`. **If you change a hex value or the order, re-run the palette validator before using it.**
 
 ### 3.1 Categorical (identity): "DYI Categorical"

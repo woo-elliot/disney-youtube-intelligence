@@ -80,7 +80,9 @@ def restyle(t):
         j = t.index("</worksheet>", i)
         t = t[:i] + re.sub(r"<format attr='font-size' value='24' />(\s*<format attr='font-family' value='Georgia' />)",
                            r"<format attr='font-size' value='20' />\1", t[i:j]) + t[j:]
-    # 9. colors (case-insensitive hex)
+    # 9. text fit: widen cut-off table columns, shorten long headers, tidy "Data as of"
+    t = fit_text(t)
+    # 10. colors (case-insensitive hex)
     for old, new in COLORS.items():
         t = re.sub(re.escape(old), new, t, flags=re.I)
     return t
@@ -96,6 +98,137 @@ def main():
         print(f"backup: {backup.name}")
     dst.write_text(restyle(t), encoding="utf-8")
     print(f"wrote {dst}")
+
+
+
+# ---- text fit (Dec 22: headers and row labels were cut off with "..") ----
+# Header widths in px, per sheet: {field instance: width}. Cell width = the column width of measure tables.
+HEADER_WIDTHS = {
+    "P1 · Channel tiles": {"[federated.brand_daily].[none:brand:nk]": 205},
+    "P2 · Release table": {"[federated.release].[none:published_date_utc:ok]": 92,
+                           "[federated.release].[none:title:nk]": 150},
+    "P3 · Title features": {"[federated.title].[none:feature:nk]": 150},
+    "P5 · KPI tiles": {"[federated.build].[none:last_snapshot:ok]": 112,
+                       "[federated.build].[none:refresh_or_remove_by:ok]": 140},
+    "P5 · Validation checks": {"[federated.validation].[none:Calc_status_label:nk]": 56,
+                               "[federated.validation].[none:check:nk]": 258},
+    "P5 · Retention timeline": {"[federated.inventory].[none:snapshot_date:ok]": 100,
+                                "[federated.inventory].[none:delete_on:ok]": 92},
+    "P5 · Quota per run": {"[federated.runs].[none:run_ts_utc:ok]": 150,
+                           "[federated.runs].[none:source:nk]": 58,
+                           "[federated.runs].[none:mode:nk]": 82},
+}
+CELL_WIDTHS = {  # sheet: (column field or None, px)
+    "P2 · Release table": ("[federated.release].[:Measure Names]", 76),
+    "P5 · Validation checks": (None, 330),
+    "P5 · Quota per run": ("[federated.runs].[:Measure Names]", 76),
+}
+CAPTIONS = {  # long field names that headers cut off
+    "Published date utc": "Published",
+    "Views at day 1": "Day 1",
+    "Views at day 7": "Day 7",
+    "Views (lifetime)": "Lifetime",
+    "Quota units used": "Quota",
+    "Day 1 views": "Day 1",       # names from the first text-fit round, so a re-run on that file also works
+    "Day 7 views": "Day 7",
+    "Lifetime views": "Lifetime",
+    "Quota units": "Quota",
+    "Videos returned": "Videos",
+    "Error count": "Errors",
+}
+LEGEND_PX = 26  # one row; a taller legend did not wrap (it stayed one cut-off row), so the labels are shorter instead
+SEGMENT_ALIASES = {  # page 4 legend labels (the footnote explains them)
+    "New release (0-30 days)": "New (0-30 d)",
+    "Other recent (31-365 days)": "Recent (≤1 yr)",
+    "Untracked older catalog": "Untracked older",
+}
+DATE_AXIS_SHEETS = [  # rotated dates under these bars were cut off ("11/2.."): use a date axis like the Subscribers line
+    "P1 · Daily views gained", "P1 · Videos added"]
+
+
+def _sheet_span(t, name):
+    i = t.find(f"<worksheet name='{name}'")
+    return (i, t.index("</worksheet>", i)) if i >= 0 else (None, None)
+
+
+def _add_format(seg, element, fmt):
+    if fmt in seg:
+        return seg
+    rule = f"<style-rule element='{element}'>"
+    if rule in seg:
+        return seg.replace(rule, rule + "\n            " + fmt, 1)
+    return seg.replace("<style>", f"<style>\n          {rule}\n            {fmt}\n          </style-rule>", 1)
+
+
+def fit_text(t):
+    for old, new in CAPTIONS.items():
+        t = t.replace(f"caption='{old}'", f"caption='{new}'")
+    for sheet, widths in HEADER_WIDTHS.items():
+        i, j = _sheet_span(t, sheet)
+        if i is None:
+            continue
+        seg = t[i:j]
+        seg = re.sub(r"\s*<format attr='width' field='[^']*' value='\d+' />", "", seg)
+        for field, px in widths.items():
+            seg = _add_format(seg, "header", f"<format attr='width' field='{field}' value='{px}' />")
+        if sheet in CELL_WIDTHS:
+            field, px = CELL_WIDTHS[sheet]
+            seg = re.sub(r"\s*<format attr='width' value='\d+' />", "", seg)
+            f = f" field='{field}'" if field else ""
+            seg = _add_format(seg, "cell", f"<format attr='width'{f} value='{px}' />")
+        t = t[:i] + seg + t[j:]
+    # newest releases first: the oldest rows predate tracking, so their day-1/day-7 cells were blank
+    i, j = _sheet_span(t, "P2 · Release table")
+    seg = t[i:j]
+    if "<natural-sort" not in seg:
+        seg = seg.replace("</manual-sort>", "</manual-sort>\n          <natural-sort column='[federated.release].[none:published_date_utc:ok]' direction='DESC' />", 1)
+    t = t[:i] + seg + t[j:]
+    # "Data as of": label and date right-aligned and stacked, away from the channel filter
+    t = re.sub(r"<run fontcolor='#6E6A63'( fontalignment='2')? fontsize='9'>Data as of \(UTC\)</run>",
+               "<run fontalignment='2' fontcolor='#6E6A63' fontsize='9'>Data as of (UTC)</run>", t)
+    i, j = _sheet_span(t, "Data as of")
+    seg = t[i:j]
+    for fmt in ("<format attr='text-align' value='right' />", "<format attr='vertical-align' value='top' />",
+                "<format attr='font-size' value='11' />", "<format attr='color' value='#1B1B1F' />"):
+        seg = _add_format(seg, "cell", fmt)
+    t = t[:i] + seg + t[j:]
+    # page 4 legend labels: aliases on the segment column (only in the data source definitions)
+    k = t.find("<worksheets>")
+    head = t[:k]
+    for ds in ("federated.movers", "federated.split"):
+        a = head.find(f"name='{ds}'")
+        b = head.find("</datasource>", a)
+        part = head[a:b]
+        part = re.sub(r"(<column caption='Segment' datatype='string' name='\[segment\]' role='dimension' type='nominal')><aliases>.*?</aliases></column>",
+                      r"\1 />", part, count=1)
+        if True:
+            al = "".join(f"<alias key='&quot;{k2}&quot;' value='{v}' />" for k2, v in SEGMENT_ALIASES.items())
+            part = part.replace("<column caption='Segment' datatype='string' name='[segment]' role='dimension' type='nominal' />",
+                                f"<column caption='Segment' datatype='string' name='[segment]' role='dimension' type='nominal'><aliases>{al}</aliases></column>", 1)
+        head = head[:a] + part + head[b:]
+    t = head + t[k:]
+    for sheet in DATE_AXIS_SHEETS:
+        i, j = _sheet_span(t, sheet)
+        seg = re.sub(r"\s*<format attr='height' field='[^']*' value='\d+' />", "", t[i:j])
+        seg = seg.replace("<column-instance column='[snapshot_date]' derivation='None' name='[none:snapshot_date:ok]' pivot='key' type='ordinal' />",
+                          "<column-instance column='[snapshot_date]' derivation='None' name='[none:snapshot_date:qk]' pivot='key' type='quantitative' />")
+        seg = seg.replace("[none:snapshot_date:ok]", "[none:snapshot_date:qk]")
+        seg = _add_format(seg, "axis", "<format attr='title' class='0' field='[federated.brand_daily].[none:snapshot_date:qk]' scope='cols' value='' />")
+        # bars on a date axis touch each other by default: a fixed, narrower size leaves a gap
+        if "<format attr='size'" not in seg:
+            seg = seg.replace("<format attr='mark-color' value='#2F6BFF' />",
+                              "<format attr='mark-color' value='#2F6BFF' />\n                <format attr='size' value='0.6' />", 1)
+        t = t[:i] + seg + t[j:]
+    # page 4 legends: height = LEGEND_PX, chart above takes the difference
+    for chart in ("P4 · Top movers", "P4 · Where views come from"):
+        m = re.search(rf"<zone fixed-size='(\d+)' h='(\d+)'( id='\d+' is-fixed='true' leg-item-layout='horz' name='{re.escape(chart)}'[^>]*?) y='(\d+)' />", t)
+        if not m or int(m.group(1)) == LEGEND_PX:
+            continue
+        dh = round((LEGEND_PX - int(m.group(1))) / 800 * 100000)
+        t = t.replace(m.group(0), f"<zone fixed-size='{LEGEND_PX}' h='{int(m.group(2)) + dh}'{m.group(3)} y='{int(m.group(4)) - dh}' />")
+        t = re.sub(rf"(<zone h=')(\d+)(' id='\d+' name='{re.escape(chart)}' w=)",
+                   lambda k: f"{k.group(1)}{int(k.group(2)) - dh}{k.group(3)}", t, count=1)
+    return t
 
 
 if __name__ == "__main__":

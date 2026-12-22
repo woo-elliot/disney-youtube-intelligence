@@ -541,17 +541,17 @@
       <column caption='Content type' datatype='string' name='[content_type]' role='dimension' type='nominal' />
       <column caption='Format' datatype='string' name='[format]' role='dimension' type='nominal' />
       <column caption='Latest days since publish' datatype='integer' default-format='n#,##0;-#,##0' name='[latest_days_since_publish]' role='measure' type='quantitative' />
-      <column caption='Views (lifetime)' datatype='integer' default-format='n#,##0;-#,##0' name='[latest_views]' role='measure' type='quantitative' />
+      <column caption='Lifetime' datatype='integer' default-format='n#,##0;-#,##0' name='[latest_views]' role='measure' type='quantitative' />
       <column caption='Published at utc' datatype='datetime' name='[published_at_utc]' role='dimension' type='ordinal' />
-      <column caption='Published date utc' datatype='date' name='[published_date_utc]' role='dimension' type='ordinal' />
+      <column caption='Published' datatype='date' name='[published_date_utc]' role='dimension' type='ordinal' />
       <column caption='Rank day 7 in channel' datatype='integer' name='[rank_day_7_in_channel]' role='dimension' type='ordinal' />
       <column caption='Title' datatype='string' name='[title]' role='dimension' type='nominal' />
       <column caption='Video id' datatype='string' name='[video_id]' role='dimension' type='nominal' />
       <column caption='Views at day 14' datatype='integer' default-format='n#,##0;-#,##0' name='[views_day_14]' role='measure' type='quantitative' />
-      <column caption='Views at day 1' datatype='integer' default-format='n#,##0;-#,##0' name='[views_day_1]' role='measure' type='quantitative' />
+      <column caption='Day 1' datatype='integer' default-format='n#,##0;-#,##0' name='[views_day_1]' role='measure' type='quantitative' />
       <column caption='Views at day 28' datatype='integer' default-format='n#,##0;-#,##0' name='[views_day_28]' role='measure' type='quantitative' />
       <column caption='Views at day 3' datatype='integer' default-format='n#,##0;-#,##0' name='[views_day_3]' role='measure' type='quantitative' />
-      <column caption='Views at day 7' datatype='integer' default-format='n#,##0;-#,##0' name='[views_day_7]' role='measure' type='quantitative' />
+      <column caption='Day 7' datatype='integer' default-format='n#,##0;-#,##0' name='[views_day_7]' role='measure' type='quantitative' />
       <column-instance column='[format]' derivation='None' name='[none:format:nk]' pivot='key' type='nominal' />
       <layout dim-ordering='alphabetic' measure-ordering='alphabetic' show-structure='true' />
       <style>
@@ -1700,7 +1700,7 @@
       <column caption='Channel id' datatype='string' name='[channel_id]' role='dimension' type='nominal' />
       <column caption='Days since prev snapshot' datatype='integer' default-format='n#,##0;-#,##0' name='[days_since_prev_snapshot]' role='measure' type='quantitative' />
       <column caption='Videos (n)' datatype='integer' default-format='n#,##0;-#,##0' name='[n_videos]' role='measure' type='quantitative' />
-      <column caption='Segment' datatype='string' name='[segment]' role='dimension' type='nominal' />
+      <column caption='Segment' datatype='string' name='[segment]' role='dimension' type='nominal'><aliases><alias key='&quot;New release (0-30 days)&quot;' value='New (0-30 d)' /><alias key='&quot;Other recent (31-365 days)&quot;' value='Recent (≤1 yr)' /><alias key='&quot;Untracked older catalog&quot;' value='Untracked older' /></aliases></column>
       <column caption='Segment order' datatype='integer' name='[segment_order]' role='dimension' type='ordinal' />
       <column caption='Snapshot date' datatype='date' name='[snapshot_date]' role='dimension' type='ordinal' />
       <column caption='Views gained' datatype='integer' default-format='n#,##0;-#,##0' name='[views_gained]' role='measure' type='quantitative' />
@@ -2329,11 +2329,11 @@
       <column caption='Days since publish' datatype='integer' default-format='n#,##0;-#,##0' name='[days_since_publish]' role='measure' type='quantitative' />
       <column caption='Format' datatype='string' name='[format]' role='dimension' type='nominal' />
       <column caption='Last day span days' datatype='integer' default-format='n#,##0;-#,##0' name='[last_day_span_days]' role='measure' type='quantitative' />
-      <column caption='Views (lifetime)' datatype='integer' default-format='n#,##0;-#,##0' name='[latest_views]' role='measure' type='quantitative' />
-      <column caption='Published date utc' datatype='date' name='[published_date_utc]' role='dimension' type='ordinal' />
+      <column caption='Lifetime' datatype='integer' default-format='n#,##0;-#,##0' name='[latest_views]' role='measure' type='quantitative' />
+      <column caption='Published' datatype='date' name='[published_date_utc]' role='dimension' type='ordinal' />
       <column caption='Rank 7d in channel' datatype='integer' name='[rank_7d_in_channel]' role='dimension' type='ordinal' />
       <column caption='Rank last day in channel' datatype='integer' name='[rank_last_day_in_channel]' role='dimension' type='ordinal' />
-      <column caption='Segment' datatype='string' name='[segment]' role='dimension' type='nominal' />
+      <column caption='Segment' datatype='string' name='[segment]' role='dimension' type='nominal'><aliases><alias key='&quot;New release (0-30 days)&quot;' value='New (0-30 d)' /><alias key='&quot;Other recent (31-365 days)&quot;' value='Recent (≤1 yr)' /><alias key='&quot;Untracked older catalog&quot;' value='Untracked older' /></aliases></column>
       <column caption='Title' datatype='string' name='[title]' role='dimension' type='nominal' />
       <column caption='Video id' datatype='string' name='[video_id]' role='dimension' type='nominal' />
       <column caption='Views gained (last 7 days)' datatype='integer' default-format='n#,##0;-#,##0' name='[views_gained_7d]' role='measure' type='quantitative' />
@@ -2647,17 +2647,17 @@
       <column caption='Channels processed' datatype='integer' default-format='n#,##0;-#,##0' name='[channels_processed]' role='measure' type='quantitative' />
       <column caption='Ci run id' datatype='string' name='[ci_run_id]' role='dimension' type='nominal' />
       <column caption='Daily quota limit' datatype='integer' default-format='n#,##0;-#,##0' name='[daily_quota_limit]' role='measure' type='quantitative' />
-      <column caption='Error count' datatype='integer' default-format='n#,##0;-#,##0' name='[error_count]' role='measure' type='quantitative' />
+      <column caption='Errors' datatype='integer' default-format='n#,##0;-#,##0' name='[error_count]' role='measure' type='quantitative' />
       <column caption='Errors' datatype='string' name='[errors]' role='dimension' type='nominal' />
       <column caption='Lookback days' datatype='integer' name='[lookback_days]' role='dimension' type='ordinal' />
       <column caption='Mode' datatype='string' name='[mode]' role='dimension' type='nominal' />
       <column caption='Purged days' datatype='integer' default-format='n#,##0;-#,##0' name='[purged_days]' role='measure' type='quantitative' />
-      <column caption='Quota units used' datatype='integer' default-format='n#,##0;-#,##0' name='[quota_units_est]' role='measure' type='quantitative' />
+      <column caption='Quota' datatype='integer' default-format='n#,##0;-#,##0' name='[quota_units_est]' role='measure' type='quantitative' />
       <column caption='Run time (UTC)' datatype='datetime' name='[run_ts_utc]' role='dimension' type='ordinal' />
       <column caption='Snapshot date' datatype='string' name='[snapshot_date]' role='dimension' type='nominal' />
       <column caption='Source' datatype='string' name='[source]' role='dimension' type='nominal' />
       <column caption='Videos requested' datatype='integer' default-format='n#,##0;-#,##0' name='[videos_requested]' role='measure' type='quantitative' />
-      <column caption='Videos returned' datatype='integer' default-format='n#,##0;-#,##0' name='[videos_returned]' role='measure' type='quantitative' />
+      <column caption='Videos' datatype='integer' default-format='n#,##0;-#,##0' name='[videos_returned]' role='measure' type='quantitative' />
       <layout dim-ordering='alphabetic' measure-ordering='alphabetic' show-structure='true' />
       <semantic-values>
         <semantic-value key='[Country].[Name]' value='&quot;United States&quot;' />
@@ -3055,6 +3055,12 @@
           <aggregation value='true' />
         </view>
         <style>
+          <style-rule element='cell'>
+            <format attr='color' value='#1B1B1F' />
+            <format attr='font-size' value='11' />
+            <format attr='vertical-align' value='top' />
+            <format attr='text-align' value='right' />
+          </style-rule>
           <style-rule element='table'>
             <format attr='show-null-value-warning' value='false' />
           </style-rule>
@@ -3147,6 +3153,9 @@
           <aggregation value='true' />
         </view>
         <style>
+          <style-rule element='header'>
+            <format attr='width' field='[federated.brand_daily].[none:brand:nk]' value='205' />
+          </style-rule>
           <style-rule element='table'>
             <format attr='show-null-value-warning' value='false' />
           </style-rule>
@@ -3201,7 +3210,7 @@
             <column caption='Days since prev snapshot' datatype='integer' default-format='n#,##0;-#,##0' name='[days_since_prev_snapshot]' role='measure' type='quantitative' />
             <column-instance column='[days_since_prev_snapshot]' derivation='Min' name='[min:days_since_prev_snapshot:qk]' pivot='key' type='quantitative' />
             <column-instance column='[Calc_is_selected]' derivation='None' name='[none:Calc_is_selected:nk]' pivot='key' type='nominal' />
-            <column-instance column='[snapshot_date]' derivation='None' name='[none:snapshot_date:ok]' pivot='key' type='ordinal' />
+            <column-instance column='[snapshot_date]' derivation='None' name='[none:snapshot_date:qk]' pivot='key' type='quantitative' />
             <column caption='Snapshot date' datatype='date' name='[snapshot_date]' role='dimension' type='ordinal' />
             <column-instance column='[total_views_gained]' derivation='Sum' name='[sum:total_views_gained:qk]' pivot='key' type='quantitative' />
             <column caption='Views gained (channel)' datatype='integer' default-format='n#,##0;-#,##0' name='[total_views_gained]' role='measure' type='quantitative' />
@@ -3215,7 +3224,10 @@
           <aggregation value='true' />
         </view>
         <style>
+          <style-rule element='header'>
+          </style-rule>
           <style-rule element='axis'>
+            <format attr='title' class='0' field='[federated.brand_daily].[none:snapshot_date:qk]' scope='cols' value='' />
             <format attr='title' class='0' field='[federated.brand_daily].[sum:total_views_gained:qk]' scope='rows' value='' />
           </style-rule>
           <style-rule element='table'>
@@ -3241,12 +3253,13 @@
             <style>
               <style-rule element='mark'>
                 <format attr='mark-color' value='#2F6BFF' />
+                <format attr='size' value='0.6' />
               </style-rule>
             </style>
           </pane>
         </panes>
         <rows>[federated.brand_daily].[sum:total_views_gained:qk]</rows>
-        <cols>[federated.brand_daily].[none:snapshot_date:ok]</cols>
+        <cols>[federated.brand_daily].[none:snapshot_date:qk]</cols>
       </table>
       <simple-id uuid='{6A4F0443-8917-44E1-9455-23DFAAD10EE9}' />
     </worksheet>
@@ -3452,7 +3465,7 @@
             </column>
             <column caption='Channel' datatype='string' name='[brand]' role='dimension' type='nominal' />
             <column-instance column='[Calc_is_selected]' derivation='None' name='[none:Calc_is_selected:nk]' pivot='key' type='nominal' />
-            <column-instance column='[snapshot_date]' derivation='None' name='[none:snapshot_date:ok]' pivot='key' type='ordinal' />
+            <column-instance column='[snapshot_date]' derivation='None' name='[none:snapshot_date:qk]' pivot='key' type='quantitative' />
             <column caption='Snapshot date' datatype='date' name='[snapshot_date]' role='dimension' type='ordinal' />
             <column-instance column='[videos_added]' derivation='Sum' name='[sum:videos_added:qk]' pivot='key' type='quantitative' />
             <column caption='Videos added (net)' datatype='integer' default-format='n#,##0;-#,##0' name='[videos_added]' role='measure' type='quantitative' />
@@ -3466,7 +3479,10 @@
           <aggregation value='true' />
         </view>
         <style>
+          <style-rule element='header'>
+          </style-rule>
           <style-rule element='axis'>
+            <format attr='title' class='0' field='[federated.brand_daily].[none:snapshot_date:qk]' scope='cols' value='' />
             <format attr='title' class='0' field='[federated.brand_daily].[sum:videos_added:qk]' scope='rows' value='' />
           </style-rule>
           <style-rule element='table'>
@@ -3489,12 +3505,13 @@
             <style>
               <style-rule element='mark'>
                 <format attr='mark-color' value='#2F6BFF' />
+                <format attr='size' value='0.6' />
               </style-rule>
             </style>
           </pane>
         </panes>
         <rows>[federated.brand_daily].[sum:videos_added:qk]</rows>
-        <cols>[federated.brand_daily].[none:snapshot_date:ok]</cols>
+        <cols>[federated.brand_daily].[none:snapshot_date:qk]</cols>
       </table>
       <simple-id uuid='{ACB5A0C0-4637-4692-B6CF-AD85E16AF1E3}' />
     </worksheet>
@@ -3528,19 +3545,19 @@
             <column caption='Channel' datatype='string' name='[brand]' role='dimension' type='nominal' />
             <column caption='Content type' datatype='string' name='[content_type]' role='dimension' type='nominal' />
             <column caption='Format' datatype='string' name='[format]' role='dimension' type='nominal' />
-            <column caption='Views (lifetime)' datatype='integer' default-format='n#,##0;-#,##0' name='[latest_views]' role='measure' type='quantitative' />
+            <column caption='Lifetime' datatype='integer' default-format='n#,##0;-#,##0' name='[latest_views]' role='measure' type='quantitative' />
             <column-instance column='[Calc_is_selected]' derivation='None' name='[none:Calc_is_selected:nk]' pivot='key' type='nominal' />
             <column-instance column='[format]' derivation='None' name='[none:format:nk]' pivot='key' type='nominal' />
             <column-instance column='[title]' derivation='None' name='[none:title:nk]' pivot='key' type='nominal' />
             <column-instance column='[video_id]' derivation='None' name='[none:video_id:nk]' pivot='key' type='nominal' />
-            <column caption='Published date utc' datatype='date' name='[published_date_utc]' role='dimension' type='ordinal' />
+            <column caption='Published' datatype='date' name='[published_date_utc]' role='dimension' type='ordinal' />
             <column-instance column='[latest_views]' derivation='Sum' name='[sum:latest_views:qk]' pivot='key' type='quantitative' />
             <column-instance column='[views_day_1]' derivation='Sum' name='[sum:views_day_1:qk]' pivot='key' type='quantitative' />
             <column-instance column='[views_day_7]' derivation='Sum' name='[sum:views_day_7:qk]' pivot='key' type='quantitative' />
             <column caption='Title' datatype='string' name='[title]' role='dimension' type='nominal' />
             <column caption='Video id' datatype='string' name='[video_id]' role='dimension' type='nominal' />
-            <column caption='Views at day 1' datatype='integer' default-format='n#,##0;-#,##0' name='[views_day_1]' role='measure' type='quantitative' />
-            <column caption='Views at day 7' datatype='integer' default-format='n#,##0;-#,##0' name='[views_day_7]' role='measure' type='quantitative' />
+            <column caption='Day 1' datatype='integer' default-format='n#,##0;-#,##0' name='[views_day_1]' role='measure' type='quantitative' />
+            <column caption='Day 7' datatype='integer' default-format='n#,##0;-#,##0' name='[views_day_7]' role='measure' type='quantitative' />
           </datasource-dependencies>
           <filter class='categorical' column='[federated.release].[none:Calc_is_selected:nk]'>
             <groupfilter function='member' level='[none:Calc_is_selected:nk]' member='true' user:ui-domain='database' user:ui-enumeration='inclusive' user:ui-marker='enumerate' />
@@ -3624,17 +3641,17 @@
               <calculation class='tableau' formula='[brand] = [Parameters].[Parameter 1]' />
             </column>
             <column caption='Channel' datatype='string' name='[brand]' role='dimension' type='nominal' />
-            <column caption='Views (lifetime)' datatype='integer' default-format='n#,##0;-#,##0' name='[latest_views]' role='measure' type='quantitative' />
+            <column caption='Lifetime' datatype='integer' default-format='n#,##0;-#,##0' name='[latest_views]' role='measure' type='quantitative' />
             <column-instance column='[Calc_is_selected]' derivation='None' name='[none:Calc_is_selected:nk]' pivot='key' type='nominal' />
             <column-instance column='[published_date_utc]' derivation='None' name='[none:published_date_utc:ok]' pivot='key' type='ordinal' />
             <column-instance column='[title]' derivation='None' name='[none:title:nk]' pivot='key' type='nominal' />
-            <column caption='Published date utc' datatype='date' name='[published_date_utc]' role='dimension' type='ordinal' />
+            <column caption='Published' datatype='date' name='[published_date_utc]' role='dimension' type='ordinal' />
             <column-instance column='[latest_views]' derivation='Sum' name='[sum:latest_views:qk]' pivot='key' type='quantitative' />
             <column-instance column='[views_day_1]' derivation='Sum' name='[sum:views_day_1:qk]' pivot='key' type='quantitative' />
             <column-instance column='[views_day_7]' derivation='Sum' name='[sum:views_day_7:qk]' pivot='key' type='quantitative' />
             <column caption='Title' datatype='string' name='[title]' role='dimension' type='nominal' />
-            <column caption='Views at day 1' datatype='integer' default-format='n#,##0;-#,##0' name='[views_day_1]' role='measure' type='quantitative' />
-            <column caption='Views at day 7' datatype='integer' default-format='n#,##0;-#,##0' name='[views_day_7]' role='measure' type='quantitative' />
+            <column caption='Day 1' datatype='integer' default-format='n#,##0;-#,##0' name='[views_day_1]' role='measure' type='quantitative' />
+            <column caption='Day 7' datatype='integer' default-format='n#,##0;-#,##0' name='[views_day_7]' role='measure' type='quantitative' />
           </datasource-dependencies>
           <filter class='categorical' column='[federated.release].[:Measure Names]'>
             <groupfilter function='union' user:op='manual'>
@@ -3650,6 +3667,7 @@
               <bucket>&quot;[federated.release].[sum:latest_views:qk]&quot;</bucket>
             </dictionary>
           </manual-sort>
+          <natural-sort column='[federated.release].[none:published_date_utc:ok]' direction='DESC' />
           <filter class='categorical' column='[federated.release].[none:Calc_is_selected:nk]'>
             <groupfilter function='member' level='[none:Calc_is_selected:nk]' member='true' user:ui-domain='database' user:ui-enumeration='inclusive' user:ui-marker='enumerate' />
           </filter>
@@ -3660,6 +3678,13 @@
           <aggregation value='true' />
         </view>
         <style>
+          <style-rule element='cell'>
+            <format attr='width' field='[federated.release].[:Measure Names]' value='76' />
+          </style-rule>
+          <style-rule element='header'>
+            <format attr='width' field='[federated.release].[none:title:nk]' value='150' />
+            <format attr='width' field='[federated.release].[none:published_date_utc:ok]' value='92' />
+          </style-rule>
           <style-rule element='table'>
             <format attr='show-null-value-warning' value='false' />
           </style-rule>
@@ -4030,6 +4055,9 @@
           <aggregation value='true' />
         </view>
         <style>
+          <style-rule element='header'>
+            <format attr='width' field='[federated.title].[none:feature:nk]' value='150' />
+          </style-rule>
           <style-rule element='axis'>
             <format attr='title' class='0' field='[federated.title].[usr:Calc_avg_views:qk]' scope='cols' value='' />
           </style-rule>
@@ -4198,7 +4226,7 @@
             <column caption='Channel' datatype='string' name='[brand]' role='dimension' type='nominal' />
             <column caption='Days covered 7d' datatype='integer' default-format='n#,##0;-#,##0' name='[days_covered_7d]' role='measure' type='quantitative' />
             <column caption='Days since publish' datatype='integer' default-format='n#,##0;-#,##0' name='[days_since_publish]' role='measure' type='quantitative' />
-            <column caption='Views (lifetime)' datatype='integer' default-format='n#,##0;-#,##0' name='[latest_views]' role='measure' type='quantitative' />
+            <column caption='Lifetime' datatype='integer' default-format='n#,##0;-#,##0' name='[latest_views]' role='measure' type='quantitative' />
             <column-instance column='[Calc_win_rank]' derivation='Min' name='[min:Calc_win_rank:qk]' pivot='key' type='quantitative' />
             <column-instance column='[days_covered_7d]' derivation='Min' name='[min:days_covered_7d:qk]' pivot='key' type='quantitative' />
             <column-instance column='[days_since_publish]' derivation='Min' name='[min:days_since_publish:qk]' pivot='key' type='quantitative' />
@@ -4411,6 +4439,8 @@
             <format attr='text-align' value='center' />
           </style-rule>
           <style-rule element='header'>
+            <format attr='width' field='[federated.build].[none:refresh_or_remove_by:ok]' value='140' />
+            <format attr='width' field='[federated.build].[none:last_snapshot:ok]' value='112' />
             <format attr='font-size' value='9' />
             <format attr='color' value='#6E6A63' />
             <format attr='text-align' value='center' />
@@ -4455,18 +4485,18 @@
             <datasource caption='Pipeline runs' name='federated.runs' />
           </datasources>
           <datasource-dependencies datasource='federated.runs'>
-            <column caption='Error count' datatype='integer' default-format='n#,##0;-#,##0' name='[error_count]' role='measure' type='quantitative' />
+            <column caption='Errors' datatype='integer' default-format='n#,##0;-#,##0' name='[error_count]' role='measure' type='quantitative' />
             <column caption='Mode' datatype='string' name='[mode]' role='dimension' type='nominal' />
             <column-instance column='[mode]' derivation='None' name='[none:mode:nk]' pivot='key' type='nominal' />
             <column-instance column='[run_ts_utc]' derivation='None' name='[none:run_ts_utc:ok]' pivot='key' type='ordinal' />
             <column-instance column='[source]' derivation='None' name='[none:source:nk]' pivot='key' type='nominal' />
-            <column caption='Quota units used' datatype='integer' default-format='n#,##0;-#,##0' name='[quota_units_est]' role='measure' type='quantitative' />
+            <column caption='Quota' datatype='integer' default-format='n#,##0;-#,##0' name='[quota_units_est]' role='measure' type='quantitative' />
             <column caption='Run time (UTC)' datatype='datetime' name='[run_ts_utc]' role='dimension' type='ordinal' />
             <column caption='Source' datatype='string' name='[source]' role='dimension' type='nominal' />
             <column-instance column='[error_count]' derivation='Sum' name='[sum:error_count:qk]' pivot='key' type='quantitative' />
             <column-instance column='[quota_units_est]' derivation='Sum' name='[sum:quota_units_est:qk]' pivot='key' type='quantitative' />
             <column-instance column='[videos_returned]' derivation='Sum' name='[sum:videos_returned:qk]' pivot='key' type='quantitative' />
-            <column caption='Videos returned' datatype='integer' default-format='n#,##0;-#,##0' name='[videos_returned]' role='measure' type='quantitative' />
+            <column caption='Videos' datatype='integer' default-format='n#,##0;-#,##0' name='[videos_returned]' role='measure' type='quantitative' />
           </datasource-dependencies>
           <filter class='categorical' column='[federated.runs].[:Measure Names]'>
             <groupfilter function='union' user:op='manual'>
@@ -4488,6 +4518,14 @@
           <aggregation value='true' />
         </view>
         <style>
+          <style-rule element='cell'>
+            <format attr='width' field='[federated.runs].[:Measure Names]' value='76' />
+          </style-rule>
+          <style-rule element='header'>
+            <format attr='width' field='[federated.runs].[none:mode:nk]' value='82' />
+            <format attr='width' field='[federated.runs].[none:source:nk]' value='58' />
+            <format attr='width' field='[federated.runs].[none:run_ts_utc:ok]' value='150' />
+          </style-rule>
           <style-rule element='table'>
             <format attr='show-null-value-warning' value='false' />
           </style-rule>
@@ -4557,6 +4595,10 @@
           <aggregation value='true' />
         </view>
         <style>
+          <style-rule element='header'>
+            <format attr='width' field='[federated.inventory].[none:delete_on:ok]' value='92' />
+            <format attr='width' field='[federated.inventory].[none:snapshot_date:ok]' value='100' />
+          </style-rule>
           <style-rule element='table'>
             <format attr='show-null-value-warning' value='false' />
           </style-rule>
@@ -4609,6 +4651,13 @@
           <aggregation value='true' />
         </view>
         <style>
+          <style-rule element='cell'>
+            <format attr='width' value='330' />
+          </style-rule>
+          <style-rule element='header'>
+            <format attr='width' field='[federated.validation].[none:check:nk]' value='258' />
+            <format attr='width' field='[federated.validation].[none:Calc_status_label:nk]' value='56' />
+          </style-rule>
           <style-rule element='table'>
             <format attr='show-null-value-warning' value='false' />
           </style-rule>
@@ -4683,7 +4732,7 @@
               <zone h='7000' id='6' param='vert' type-v2='layout-flow' w='23251' x='75583' y='1750'>
                 <zone fixed-size='27' h='3375' id='7' is-fixed='true' type-v2='text' w='23251' x='75583' y='1750'>
                   <formatted-text>
-                    <run fontcolor='#6E6A63' fontsize='9'>Data as of (UTC)</run>
+                    <run fontalignment='2' fontcolor='#6E6A63' fontsize='9'>Data as of (UTC)</run>
                   </formatted-text>
                 </zone>
                 <zone h='3625' id='8' name='Data as of' show-title='false' w='23251' x='75583' y='5125'>
@@ -4876,7 +4925,7 @@
               <zone h='7000' id='30' param='vert' type-v2='layout-flow' w='23251' x='75583' y='1750'>
                 <zone fixed-size='27' h='3375' id='31' is-fixed='true' type-v2='text' w='23251' x='75583' y='1750'>
                   <formatted-text>
-                    <run fontcolor='#6E6A63' fontsize='9'>Data as of (UTC)</run>
+                    <run fontalignment='2' fontcolor='#6E6A63' fontsize='9'>Data as of (UTC)</run>
                   </formatted-text>
                 </zone>
                 <zone h='3625' id='32' name='Data as of' show-title='false' w='23251' x='75583' y='5125'>
@@ -5047,7 +5096,7 @@
               <zone h='7000' id='52' param='vert' type-v2='layout-flow' w='23251' x='75583' y='1750'>
                 <zone fixed-size='27' h='3375' id='53' is-fixed='true' type-v2='text' w='23251' x='75583' y='1750'>
                   <formatted-text>
-                    <run fontcolor='#6E6A63' fontsize='9'>Data as of (UTC)</run>
+                    <run fontalignment='2' fontcolor='#6E6A63' fontsize='9'>Data as of (UTC)</run>
                   </formatted-text>
                 </zone>
                 <zone h='3625' id='54' name='Data as of' show-title='false' w='23251' x='75583' y='5125'>
@@ -5259,7 +5308,7 @@
               <zone h='7000' id='79' param='vert' type-v2='layout-flow' w='19668' x='79166' y='1750'>
                 <zone fixed-size='27' h='3375' id='80' is-fixed='true' type-v2='text' w='19668' x='79166' y='1750'>
                   <formatted-text>
-                    <run fontcolor='#6E6A63' fontsize='9'>Data as of (UTC)</run>
+                    <run fontalignment='2' fontcolor='#6E6A63' fontsize='9'>Data as of (UTC)</run>
                   </formatted-text>
                 </zone>
                 <zone h='3625' id='81' name='Data as of' show-title='false' w='19668' x='79166' y='5125'>
@@ -5418,7 +5467,7 @@
               <zone h='7000' id='104' param='vert' type-v2='layout-flow' w='30001' x='68833' y='1750'>
                 <zone fixed-size='27' h='3375' id='105' is-fixed='true' type-v2='text' w='30001' x='68833' y='1750'>
                   <formatted-text>
-                    <run fontcolor='#6E6A63' fontsize='9'>Data as of (UTC)</run>
+                    <run fontalignment='2' fontcolor='#6E6A63' fontsize='9'>Data as of (UTC)</run>
                   </formatted-text>
                 </zone>
                 <zone h='3625' id='106' name='Data as of' show-title='false' w='30001' x='68833' y='5125'>

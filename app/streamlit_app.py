@@ -82,6 +82,7 @@ h1, h2, h3 { font-family:'Instrument Serif', serif !important; font-weight:400 !
 .hero h1 { font-size: 3.1rem; line-height:1.02; margin:0; }
 .hero h1 em { color: var(--coral); }
 .kicker { font-family:'JetBrains Mono', monospace; font-size:.75rem; letter-spacing:.12em; text-transform:uppercase; color:var(--mute); }
+h3 .kicker { margin-left:1.1rem; vertical-align:.15em; }   /* label beside a heading: clear gap */
 .pill { display:inline-block; font-family:'JetBrains Mono', monospace; font-size:.72rem; padding:.15rem .55rem;
         border:1.5px solid var(--ink); border-radius:999px; margin:.15rem .25rem .15rem 0; background:#fff; }
 .pill.sun { background: var(--sun); } .pill.sky { background: var(--sky); } .pill.coral { background: var(--coral); color:#fff; border-color:var(--coral); }

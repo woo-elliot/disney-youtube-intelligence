@@ -288,7 +288,6 @@ if go and question.strip() and ss.asked < per_visitor:
                      "explanation": "Today's question budget is used up 🫠  The examples above still work, and the budget resets at midnight UTC."}
     else:
         os.environ["ANTHROPIC_API_KEY"] = secret("ANTHROPIC_API_KEY")
-        ss.asked += 1
         cost = 0.0
         try:
             with st.spinner("Claude is writing SQL…"):
@@ -298,11 +297,14 @@ if go and question.strip() and ss.asked < per_visitor:
                 finally:
                     con.close()
             cost = r.cost_usd
+            ss.asked += 1  # only questions that reached Claude count against the visitor
             df = pd.DataFrame([[plain(v) for v in row] for row in r.rows], columns=r.columns) if r.status == "answered" else None
             ss.result = {"kind": r.status, "question": question, "sql": r.sql, "df": df,
                          "explanation": r.explanation or r.stop, "attempts": len(r.attempts)}
         except Exception as e:
-            ss.result = {"kind": "error", "question": question, "explanation": f"Something broke. {e}"}
+            print(f"live question failed: {type(e).__name__}: {e}", file=sys.stderr)  # details go to the app log, not the page
+            ss.result = {"kind": "error", "question": question,
+                         "explanation": "Live questions are taking a break right now, and this one didn't count. The example questions above still work."}
         finally:
             settle(cost)
 left = per_visitor - ss.asked

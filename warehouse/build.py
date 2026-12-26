@@ -24,7 +24,7 @@ Steps:
 import argparse
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import duckdb
@@ -46,13 +46,19 @@ from retention import RETENTION_DAYS, purge_expired  # noqa: E402
 RUN_LOGS = {"local": RAW_DIR / "run_log.csv", "cloud": RAW_DIR / "ci_run_log.csv"}
 
 
-def register_inputs(con):
+def register_inputs(con, last_days=None):
     if not any(RAW_DIR.glob("20*/videos.parquet")):
         sys.exit("No snapshots in data/raw/. Run ingest/snapshot.py or ingest/pull_artifacts.py first.")
+    days = sorted(p.parent.name for p in RAW_DIR.glob("20*/videos.parquet"))
+    if last_days:  # a published copy with shorter history stays inside the 30-day limit for longer
+        first = date.fromisoformat(days[-1]) - timedelta(days=last_days - 1)
+        days = [d for d in days if date.fromisoformat(d) >= first]
+    videos = [str(RAW_DIR / d / "videos.parquet") for d in days]
+    channels_files = [str(RAW_DIR / d / "channels.parquet") for d in days]
     # union_by_name: older snapshots may lack newer columns (e.g. embed_width); those become NULL.
     con.execute(f"""
-        CREATE VIEW raw_videos   AS SELECT * FROM read_parquet('{RAW_DIR}/20*/videos.parquet',   union_by_name = true);
-        CREATE VIEW raw_channels AS SELECT * FROM read_parquet('{RAW_DIR}/20*/channels.parquet', union_by_name = true);
+        CREATE VIEW raw_videos   AS SELECT * FROM read_parquet({videos},   union_by_name = true);
+        CREATE VIEW raw_channels AS SELECT * FROM read_parquet({channels_files}, union_by_name = true);
     """)
     channels = [c for c in yaml.safe_load(CONFIG_PATH.read_text())["channels"] if c.get("status") == "ok"]
     con.register("config_df", pd.DataFrame(channels))
@@ -101,6 +107,7 @@ def main():
     ap.add_argument("--pull", action="store_true", help="download cloud snapshots first (needs gh)")
     ap.add_argument("--no-validate", action="store_true")
     ap.add_argument("--no-export", action="store_true", help="skip writing exports/")
+    ap.add_argument("--last-days", type=int, metavar="N", help="use only the newest N days (for the published dashboard)")
     args = ap.parse_args()
 
     if args.pull:
@@ -114,7 +121,7 @@ def main():
     DB_PATH.unlink(missing_ok=True)
     con = duckdb.connect(str(DB_PATH))
     con.execute("SET TimeZone = 'UTC'")  # all timestamps are handled as UTC unless converted explicitly
-    register_inputs(con)
+    register_inputs(con, args.last_days)
 
     sql_files = sorted(SQL_DIR.glob("*.sql"))
     for f in sql_files:

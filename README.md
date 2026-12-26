@@ -10,6 +10,7 @@ A small, end-to-end version of a brand analytics BI stack built on **public YouT
 
 **Ask the data:** [ask-disney-youtube.streamlit.app](https://ask-disney-youtube.streamlit.app). Pick an example question (free) or type your own; Claude writes
 read-only SQL against today's warehouse and shows the query. Live questions are rate-limited and budget-capped.
+The app sleeps when nobody is using it, so the first visit can take about a minute to wake up.
 
 **What's hot right now** (free, no AI, `app/topics.py`): *Trending topics* ranks the phrases in one channel's video titles
 (franchises, shows, characters such as "Avengers: Doomsday" or "Ahsoka") by the views those videos gained in the last day or
@@ -24,24 +25,10 @@ How it's hosted, and how it stays inside the 30-day data rule: [app/README.md](a
 | 0 | Repo setup, API key | Done |
 | 1 | Channel config (verified handles → channel IDs) | Done: 10/10 resolved |
 | 2 | Daily ingestion + GitHub Actions schedule | Done: daily since 2026-11-25, from 07:17 UTC with backup runs |
-| 3 | DuckDB warehouse (staging → dims/facts → marts) + validation | Done: 12 checks passing |
-| 4 | Exports + Tableau build guide + UX style guide | Code and docs done; dashboard build in Tableau Public next |
-| 5 | LLM layer (NL-to-SQL agent + eval) | Built and tested offline (24 tests); user acceptance testing with API credits next |
-| 6 | Docs + executive memo | Not started |
-
-## How the project maps to the job posting
-
-| Job requirement (paraphrased) | What proves it in this project |
-|---|---|
-| Extract and manage data from YouTube's API and reporting systems | `ingest/` pipeline using the YouTube Data API v3 |
-| Know YouTube-specific dimensions, metrics and reporting schemas | `docs/data_dictionary.md` + `docs/youtube_schema_notes.md` |
-| Combine disparate sources with SQL into coherent outputs | DuckDB star schema + SQL marts |
-| Data integration, warehousing, migration | Raw → staging → marts layering; daily snapshots build a time series |
-| Data governance, documentation, validation and QA | Data dictionary, validation checks, quota/run logging, and API-policy compliance enforced in code |
-| BI dashboards, performance optimization, UX standardization | Tableau dashboard + `docs/dashboard_ux_style_guide.md` + pre-aggregated marts |
-| Platform-native APIs for TikTok, IG, FB, Threads, X | `docs/cross_platform_api_notes.md` + hand-collected sample |
-| LLM-powered analytics, prompt engineering, agentic workflows | NL-to-SQL agent with self-correction, guardrails and a graded eval set |
-| Executive-level data storytelling | `deliverables/executive_memo.md` |
+| 3 | DuckDB warehouse (staging → dims/facts → marts) + validation | Done: 13 checks on every build |
+| 4 | Exports + Tableau dashboard + UX style guide | Done: five pages, live on Tableau Public |
+| 5 | LLM layer (NL-to-SQL agent + eval) | Done: 30/30 on the first graded run, live in the app |
+| 6 | Docs | Done |
 
 ## Architecture
 
@@ -83,7 +70,7 @@ This project follows the [YouTube API Services Developer Policies](https://devel
 | No ranking or tracking views between different channels (policy guide); combining data only across channels of the same content owner (III.E.2.a) | Only Disney-owned channels are tracked. Each channel's metrics are shown on their own, with no cross-channel totals or leaderboards. Rankings exist only within a single channel. |
 | Comment text is API data under the same limits; no derived data from it | Comments are not collected. (An early version pulled comments for a planned sentiment classifier. That was removed and the data deleted.) |
 | Show that YouTube is the source (III.F.2.a) | Every dashboard page cites "Source: YouTube Data API". |
-| Published copies count as storage too | The Tableau Public workbook is refreshed weekly, or taken down by the `refresh_or_remove_by` date that every build prints. Workbook download is turned off. The README links to the live dashboard instead of committing screenshots of the numbers to git. |
+| Published copies count as storage too | The Tableau Public workbook is built from the newest 21 days only (`build.py --last-days 21`), so a fresh copy stays inside the limit for more than a week. It is refreshed weekly, or taken down by the `refresh_or_remove_by` date that every build prints. Workbook download is turned off. The README links to the live dashboard instead of committing screenshots of the numbers to git. |
 | Never expose API credentials (III.D.4) | Key in a git-ignored `.env` locally and an encrypted Actions secret in CI. |
 
 ## Dashboard
@@ -91,7 +78,7 @@ This project follows the [YouTube API Services Developer Policies](https://devel
 Five pages, each one channel at a time: **1. Portfolio overview**, **2. Release performance**, **3. Format & timing**, **4. What's moving now** (which videos are gaining views, and new releases vs. top hits vs. older catalog), **5. Data health** (validation checks, freshness, quota use and the 30-day deletion timeline).
 
 - Build steps: [docs/tableau_build_guide.md](docs/tableau_build_guide.md) · Design standard: [docs/dashboard_ux_style_guide.md](docs/dashboard_ux_style_guide.md)
-- Tableau Public link: _(added after the first publish)_
+- Live: [Tableau Public](https://public.tableau.com/app/profile/elliot.woo6630/viz/DisneyBrandYoutubeIntelligence/1_Portfoliooverview)
 - Look (Dec 2026): cream page, outlined white cards, Georgia titles. Applied to the saved workbook by `tableau/restyle.py`.
 
 ## LLM evaluation

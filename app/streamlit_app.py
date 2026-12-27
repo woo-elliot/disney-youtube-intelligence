@@ -264,7 +264,7 @@ def require_agreement():
 <h1>Ask the data <em>anything</em></h1></div>""", unsafe_allow_html=True)
     st.markdown("### Before you start")
     st.markdown(TERMS)
-    if st.button("I agree, continue", type="primary", key="agree"):
+    if st.button("I agree, continue", key="agree"):
         st.session_state["agreed"] = True
         st.rerun()
     st.stop()

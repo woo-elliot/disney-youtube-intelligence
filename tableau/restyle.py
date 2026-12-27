@@ -9,7 +9,7 @@ Tableau after the generator built it, and re-generating would lose that work.
 The look matches the hosted "Ask the data" page (app/streamlit_app.py): cream page, white cards
 with a thin ink outline, Georgia titles, a small coral Courier "kicker" over each page title, big
 serif numbers, and a brighter blue / coral pair in the slots the old blue / orange held (same
-meaning on every page: slot 1 = long-form / new releases / selected, slot 2 = Shorts / top 50).
+meaning on every page: slot 1 = over 3 minutes / new releases / selected, slot 2 = up to 3 minutes / top 50).
 Only fonts that Tableau Public renders on the web are used (Georgia, Courier New, Tableau's own).
 Running it twice is safe: every replacement looks for the old value.
 """

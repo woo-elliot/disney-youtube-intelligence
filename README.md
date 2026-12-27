@@ -65,12 +65,14 @@ This project follows the [YouTube API Services Developer Policies](https://devel
 
 | Rule (policy section) | How this project complies |
 |---|---|
-| Public API data, statistics included, may be stored for at most 30 days (III.E.4.b, d) | `ingest/retention.py` deletes a snapshot dated D on day D + 30. It runs in `snapshot.py` and again in `build.py`, so snapshots downloaded from the cloud are deleted on the laptop too. `exports/` is rewritten from the warehouse on every build. GitHub Actions stores snapshots as artifacts with `retention-days: 30`. No YouTube data is ever committed to git, because git history is permanent. `config/channels.yaml` holds identifiers only. The 3–4 week analysis window fits inside the limit. |
+| Public API data, statistics included, may be stored for at most 30 days (III.E.4.b, d) | `ingest/retention.py` deletes a snapshot dated D on day D + 30. It runs in `snapshot.py` and again in `build.py`, so snapshots downloaded from the cloud are deleted on the laptop too. `exports/` is rewritten from the warehouse on every build. GitHub Actions stores snapshots as artifacts with `retention-days: 30`. No YouTube data belongs in git, because git history is permanent. Tableau had saved preview pictures with numbers inside the starter workbook; they were removed from the file and its history on 2026-12-27, and a test now blocks them. `config/channels.yaml` holds identifiers only. The 3–4 week analysis window fits inside the limit. |
 | No new or derived metrics without YouTube's approval (III.E.4.h) | Only metrics the policy guide lists as acceptable: raw counts, increases (e.g. views gained since publish, subscribers gained), and simple averages (e.g. average daily views). No engagement rates, ratios or scores. |
 | No ranking or tracking views between different channels (policy guide); combining data only across channels of the same content owner (III.E.2.a) | Only Disney-owned channels are tracked. Each channel's metrics are shown on their own, with no cross-channel totals or leaderboards. Rankings exist only within a single channel. |
 | Comment text is API data under the same limits; no derived data from it | Comments are not collected. (An early version pulled comments for a planned sentiment classifier. That was removed and the data deleted.) |
 | Show that YouTube is the source (III.F.2.a) | Every dashboard page cites "Source: YouTube Data API". |
 | Published copies count as storage too | The Tableau Public workbook is built from the newest 21 days only (`build.py --last-days 21`), so a fresh copy stays inside the limit for more than a week. It is refreshed weekly, or taken down by the `refresh_or_remove_by` date that every build prints. Workbook download is turned off. The README links to the live dashboard instead of committing screenshots of the numbers to git. |
+| No guessing a video's type (policy guide) | Videos are grouped only by the duration the API returns. Title charts only check whether a word is in the title. |
+| Terms and privacy policy (III.A) | The app asks visitors to accept its terms and privacy policy first, and links both policies in the footer. Visitors' questions are not saved. |
 | Never expose API credentials (III.D.4) | Key in a git-ignored `.env` locally and an encrypted Actions secret in CI. |
 
 ## Dashboard
@@ -87,11 +89,11 @@ Five pages, each one channel at a time: **1. Portfolio overview**, **2. Release 
 
 The eval set (`llm/eval/questions.yaml`) has 30 graded cases: 20 answerable questions graded by execution accuracy against hand-written gold SQL, and 10 that must be declined (cross-channel rankings, derived metrics, data the API doesn't provide, a delete request).
 
-**First run (2026-11-28, prompt `ask_v1`, Claude Opus 5.5, effort medium): 30/30 passed, $0.39 total.** All 20 answers matched the gold results (1.05 SQL attempts per question, no failed queries) and all 10 out-of-bounds questions were declined with the reason and an allowed alternative. A perfect score on this set means the set is too easy, so harder cases (ambiguous wording, multi-step logic, misspelled channel names, disguised cross-channel rankings) are being added next.
+**First run (2026-11-28, prompt `ask_v1`, Claude Opus 5.5, effort medium): 30/30 passed, $0.39 total.** Six questions were reworded on 2026-12-27 to ask about video length instead of type, and the updated set hasn't been graded yet. In the first run, all 20 answers matched the gold results (1.05 SQL attempts per question, no failed queries) and all 10 out-of-bounds questions were declined with the reason and an allowed alternative. A perfect score on this set means the set is too easy, so harder cases (ambiguous wording, multi-step logic, misspelled channel names, disguised cross-channel rankings) are being added next.
 
 ## Limitations
 
-- **Shorts are detected heuristically** (vertical player shape or `#shorts`, ≤ 180 s). The API has no Shorts flag. The brief's duration-only rule was replaced after it mislabeled 557 of 570 trailers.
+- **Videos are grouped by length** (up to 3 minutes, or longer), not by type. The API has no Shorts flag, and YouTube's policy guide says not to guess a video's type. An earlier version did; it was removed on 2026-12-27. (`docs/how_it_was_built.pdf` still describes the November version.)
 - **No early-day data for videos published before tracking began** (2026-11-25). Only later day-N values are known.
 - **30-day maximum history** (API policy), so day-28 values are rare.
 - **Public stats only:** no watch time, traffic sources or audience data (owner-only YouTube Analytics API).

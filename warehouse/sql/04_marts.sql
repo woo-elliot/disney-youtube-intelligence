@@ -93,7 +93,6 @@ SELECT
     d.channel_id,
     c.brand,
     d.title,
-    d.content_type,
     d.format,
     d.published_at_utc,
     d.published_date_utc,
@@ -132,7 +131,7 @@ WHERE v.published_date_utc BETWEEN ls.d - 365 AND ls.d - 7
 
 
 -- ---------------------------------------------------------------------------
--- mart_format_performance: Shorts vs long-form (grain: channel_id, format)
+-- mart_format_performance: videos up to 3 minutes vs longer (grain: channel_id, format)
 -- ---------------------------------------------------------------------------
 CREATE OR REPLACE TABLE mart_format_performance AS
 SELECT
@@ -245,7 +244,6 @@ SELECT
     d.channel_id,
     c.brand,
     d.title,
-    d.content_type,
     d.format,
     d.published_date_utc,
     w.as_of_date,

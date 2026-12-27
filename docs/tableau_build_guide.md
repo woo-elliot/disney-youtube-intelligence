@@ -197,7 +197,7 @@ Layout: tiles across the top (2 rows of 5), the two trends side by side below, v
 
 | Sheet | Source | Build |
 |---|---|---|
-| `P2 · Day-7 views by video` | Release performance | Filters: Is selected channel; `views_day_7` not null; `content_type` (show as a multi-select dropdown in the header, default Trailer + Teaser). Rows: `title`, sorted by `rank_day_7_in_channel` ascending. Columns: `SUM(views_day_7)`. Horizontal bars, slot 1 blue. Label the top 3 only. Tooltip: rank in channel, published date, views at day 1/3/14, Day-7 age note. |
+| `P2 · Day-7 views by video` | Release performance | Filters: Is selected channel; `views_day_7` not null; `format` (video length, optional dropdown). Rows: `title`, sorted by `rank_day_7_in_channel` ascending. Columns: `SUM(views_day_7)`. Horizontal bars, slot 1 blue. Label the top 3 only. Tooltip: rank in channel, published date, views at day 1/3/14, Day-7 age note. |
 | `P2 · Launch checkpoints` | Release checkpoints | Filter Is selected channel. Columns: `Checkpoint day` (continuous). Rows: `SUM(Views at checkpoint)`. Line with markers, Detail: `title`. Gray lines, and the video selected in the bar chart highlighted in slot 1 blue (action below). |
 | `P2 · Release table` | Release performance | The table view of the same data (accessibility): title, content type, published, views day 1/3/7/14, latest views. |
 
@@ -212,7 +212,7 @@ Caveat text under the chart: "Day N = first daily snapshot at least N days after
 
 | Sheet | Source | Build |
 |---|---|---|
-| `P3 · Shorts vs long-form` | Format performance | Filter Is selected channel. Rows: `format`. Columns: `Avg views at day 7` (switch to `Avg views` when `n_with_day_7` is small; show `SUM(n_videos)` as a label "n = …"). Color: Long-form = slot 1, Short = slot 2. |
+| `P3 · Up to vs over 3 min` | Format performance | Filter Is selected channel. Rows: `format`. Columns: `Avg views at day 7` (switch to `Avg views` when `n_with_day_7` is small; show `SUM(n_videos)` as a label "n = …"). Color: over 3 min = slot 1, up to 3 min = slot 2. |
 | `P3 · Publish day × hour` | Publish timing | Filters: Is selected channel, `format` (single-select), **Enough videos = True**. Columns: `publish_hour_pt` (0-23). Rows: `publish_day_of_week_pt`, sorted by `publish_day_of_week_num_pt`. Square mark, color = `Avg views` on **DYI Sequential Blue**. Tooltip shows n. Axis title: "Hour published (Pacific time)". |
 | `P3 · Title features` | Title features | Filters: Is selected channel, `format`, `feature` (single-select dropdown). Rows: `feature_value`. Columns: `Avg views`. Bars with "n = …" labels. Subtitle: "Associations, not causes." |
 

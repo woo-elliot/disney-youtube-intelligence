@@ -48,13 +48,13 @@ SPEND_FILE = Path(os.environ.get("TMPDIR", "/tmp")) / "disney_ask_spend.json"
 EXAMPLES = {   # eval id -> short button label (the full question shows with the answer)
     "q04": "📈 Disney+'s top 10 movers today",
     "q06": "🦸 Marvel's best day-7 starts",
-    "q08": "⏱️ Hulu Shorts vs long-form",
+    "q08": "⏱️ Hulu: under vs over 3 min",
     "q14": "🎬 Do \"Trailer\" titles win? (Star Wars)",
     "q15": "🧩 Where Disney's views came from today",
     "q17": "🆕 Star Wars uploads this week",
     "q18": "🕰️ Pixar's luckiest upload slot",
     "q01": "🐟 Pixar's subscriber count",
-    "q09": "🎢 Disney Parks videos by type",
+    "q09": "🎢 Disney Parks videos by length",
     "q11": "🧹 When must this data be deleted?",
 }
 PLAYFUL_NO = [
@@ -233,8 +233,46 @@ def settle(actual):
         SPEND_FILE.write_text(json.dumps(d))
 
 
+# ---------- terms and privacy ----------
+# YouTube API policy III.A: link YouTube's Terms, say users agree to them, and have users
+# accept a privacy policy before they can use the features. It stays linked in the footer.
+
+TERMS = """
+**Terms of use.** This is a free student portfolio project, provided as is. By using it, you agree to be bound by the
+[YouTube Terms of Service](https://www.youtube.com/t/terms).
+
+**Privacy policy**
+- **YouTube data.** This app uses YouTube API Services to show public statistics for 10 Disney-owned channels. It never
+  asks you to sign in to YouTube and never sees your YouTube account. The
+  [Google Privacy Policy](http://www.google.com/policies/privacy) explains how Google handles data.
+- **What you type.** A live question is sent to Anthropic's Claude API, which writes the database query. The app doesn't
+  save your question or link it to you. Anthropic handles it under its
+  [privacy policy](https://www.anthropic.com/legal/privacy). Please don't type personal information.
+- **Your visit.** The app keeps your answers and a count of your live questions only until your visit ends. It shows no ads.
+- **Hosting.** The app runs on Streamlit Community Cloud, which may use cookies and collect technical and usage
+  information about visits. See the [Streamlit privacy policy](https://streamlit.io/privacy-policy). Fonts may load from Google.
+- **How long YouTube data is kept.** Less than 30 days, then it is deleted.
+- **Questions or complaints.** Message Elliot Woo on [LinkedIn](https://linkedin.com/in/elliotwoo1).
+"""
+
+
+def require_agreement():
+    """Stop here until the visitor accepts the terms and privacy policy (once per visit)."""
+    if st.session_state.get("agreed"):
+        return
+    st.markdown("""<div class="hero"><div class="kicker">public YouTube stats · 10 Disney-owned channels</div>
+<h1>Ask the data <em>anything</em></h1></div>""", unsafe_allow_html=True)
+    st.markdown("### Before you start")
+    st.markdown(TERMS)
+    if st.button("I agree, continue", type="primary", key="agree"):
+        st.session_state["agreed"] = True
+        st.rerun()
+    st.stop()
+
+
 # ---------- page ----------
 
+require_agreement()
 info = refresh_data()
 meta = build_meta()
 budget = float(secret("DAILY_BUDGET_USD", 1.0))
@@ -293,7 +331,7 @@ if go and question.strip() and ss.asked < per_visitor:
             with st.spinner("Claude is writing SQL…"):
                 con = open_db()
                 try:
-                    r = agent.ask(question.strip(), con=con)
+                    r = agent.ask(question.strip(), con=con, log=False)  # visitors' questions are not saved
                 finally:
                     con.close()
             cost = r.cost_usd
@@ -340,7 +378,7 @@ with st.expander("What it says no to (on purpose)"):
         st.markdown(f"**“{q}”** → {why}")
     st.markdown("Guardrails live in code, not just the prompt. One read-only SELECT, 16 allowlisted tables, "
                 "file access off, 1,000-row cap, 10-second timeout, max 3 SQL attempts. "
-                "It scored **30/30** on a graded eval (20 answerable, 10 that must be declined).")
+                "It scored **30/30** on its first graded eval (20 answerable, 10 that must be declined).")
 
 
 st.markdown("### What's hot right now  <span class='kicker'>free · topics from video titles</span>", unsafe_allow_html=True)
@@ -419,10 +457,15 @@ with tab_find:
         if found:
             st.caption("Channels are listed A–Z, not ranked or added together, per YouTube's API policy for this project.")
 
+with st.expander("Terms and privacy policy"):
+    st.markdown(TERMS)
+
 st.markdown("""
 <div class="foot">
 Data from the YouTube Data API (public statistics, deleted after 30 days per YouTube's API policies).
 Independent portfolio project by Elliot Woo, not affiliated with or endorsed by The Walt Disney Company.
+<a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a> ·
+<a href="http://www.google.com/policies/privacy">Google Privacy Policy</a> ·
 <a href="https://github.com/woo-elliot/disney-youtube-intelligence">Code on GitHub</a>.
 </div>
 """, unsafe_allow_html=True)

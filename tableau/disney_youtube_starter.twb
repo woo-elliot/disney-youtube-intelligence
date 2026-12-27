@@ -268,19 +268,18 @@
             <column datatype='string' name='channel_id' ordinal='1' />
             <column datatype='string' name='brand' ordinal='2' />
             <column datatype='string' name='title' ordinal='3' />
-            <column datatype='string' name='content_type' ordinal='4' />
-            <column datatype='string' name='format' ordinal='5' />
-            <column datatype='datetime' name='published_at_utc' ordinal='6' />
-            <column datatype='date' name='published_date_utc' ordinal='7' />
-            <column datatype='integer' name='views_day_1' ordinal='8' />
-            <column datatype='integer' name='views_day_3' ordinal='9' />
-            <column datatype='integer' name='views_day_7' ordinal='10' />
-            <column datatype='integer' name='views_day_14' ordinal='11' />
-            <column datatype='integer' name='views_day_28' ordinal='12' />
-            <column datatype='real' name='age_hours_day_7' ordinal='13' />
-            <column datatype='integer' name='latest_views' ordinal='14' />
-            <column datatype='integer' name='latest_days_since_publish' ordinal='15' />
-            <column datatype='integer' name='rank_day_7_in_channel' ordinal='16' />
+            <column datatype='string' name='format' ordinal='4' />
+            <column datatype='datetime' name='published_at_utc' ordinal='5' />
+            <column datatype='date' name='published_date_utc' ordinal='6' />
+            <column datatype='integer' name='views_day_1' ordinal='7' />
+            <column datatype='integer' name='views_day_3' ordinal='8' />
+            <column datatype='integer' name='views_day_7' ordinal='9' />
+            <column datatype='integer' name='views_day_14' ordinal='10' />
+            <column datatype='integer' name='views_day_28' ordinal='11' />
+            <column datatype='real' name='age_hours_day_7' ordinal='12' />
+            <column datatype='integer' name='latest_views' ordinal='13' />
+            <column datatype='integer' name='latest_days_since_publish' ordinal='14' />
+            <column datatype='integer' name='rank_day_7_in_channel' ordinal='15' />
           </columns>
         </relation>
         <metadata-records>
@@ -352,21 +351,6 @@
             <parent-name>[mart_video_first_n_days.csv]</parent-name>
             <remote-alias>title</remote-alias>
             <ordinal>3</ordinal>
-            <local-type>string</local-type>
-            <aggregation>Count</aggregation>
-            <scale>1</scale>
-            <width>1073741823</width>
-            <contains-null>true</contains-null>
-            <collation flag='0' name='LEN_RUS' />
-            <object-id>[Migrated Data]</object-id>
-          </metadata-record>
-          <metadata-record class='column'>
-            <remote-name>content_type</remote-name>
-            <remote-type>129</remote-type>
-            <local-name>[content_type]</local-name>
-            <parent-name>[mart_video_first_n_days.csv]</parent-name>
-            <remote-alias>content_type</remote-alias>
-            <ordinal>4</ordinal>
             <local-type>string</local-type>
             <aggregation>Count</aggregation>
             <scale>1</scale>
@@ -538,8 +522,7 @@
       <column caption='Age hours day 7' datatype='real' default-format='n#,##0;-#,##0' name='[age_hours_day_7]' role='measure' type='quantitative' />
       <column caption='Channel' datatype='string' name='[brand]' role='dimension' type='nominal' />
       <column caption='Channel id' datatype='string' name='[channel_id]' role='dimension' type='nominal' />
-      <column caption='Content type' datatype='string' name='[content_type]' role='dimension' type='nominal' />
-      <column caption='Format' datatype='string' name='[format]' role='dimension' type='nominal' />
+      <column caption='Video length' datatype='string' name='[format]' role='dimension' type='nominal' />
       <column caption='Latest days since publish' datatype='integer' default-format='n#,##0;-#,##0' name='[latest_days_since_publish]' role='measure' type='quantitative' />
       <column caption='Lifetime' datatype='integer' default-format='n#,##0;-#,##0' name='[latest_views]' role='measure' type='quantitative' />
       <column caption='Published at utc' datatype='datetime' name='[published_at_utc]' role='dimension' type='ordinal' />
@@ -558,10 +541,10 @@
         <style-rule element='mark'>
           <encoding attr='color' field='[none:format:nk]' type='palette'>
             <map to='#2F6BFF'>
-              <bucket>&quot;Long-form&quot;</bucket>
+              <bucket>&quot;Over 3 min&quot;</bucket>
             </map>
             <map to='#FF5A36'>
-              <bucket>&quot;Short&quot;</bucket>
+              <bucket>&quot;Up to 3 min&quot;</bucket>
             </map>
           </encoding>
         </style-rule>
@@ -584,19 +567,18 @@
                   <column datatype='string' name='channel_id' ordinal='1' />
                   <column datatype='string' name='brand' ordinal='2' />
                   <column datatype='string' name='title' ordinal='3' />
-                  <column datatype='string' name='content_type' ordinal='4' />
-                  <column datatype='string' name='format' ordinal='5' />
-                  <column datatype='datetime' name='published_at_utc' ordinal='6' />
-                  <column datatype='date' name='published_date_utc' ordinal='7' />
-                  <column datatype='integer' name='views_day_1' ordinal='8' />
-                  <column datatype='integer' name='views_day_3' ordinal='9' />
-                  <column datatype='integer' name='views_day_7' ordinal='10' />
-                  <column datatype='integer' name='views_day_14' ordinal='11' />
-                  <column datatype='integer' name='views_day_28' ordinal='12' />
-                  <column datatype='real' name='age_hours_day_7' ordinal='13' />
-                  <column datatype='integer' name='latest_views' ordinal='14' />
-                  <column datatype='integer' name='latest_days_since_publish' ordinal='15' />
-                  <column datatype='integer' name='rank_day_7_in_channel' ordinal='16' />
+                  <column datatype='string' name='format' ordinal='4' />
+                  <column datatype='datetime' name='published_at_utc' ordinal='5' />
+                  <column datatype='date' name='published_date_utc' ordinal='6' />
+                  <column datatype='integer' name='views_day_1' ordinal='7' />
+                  <column datatype='integer' name='views_day_3' ordinal='8' />
+                  <column datatype='integer' name='views_day_7' ordinal='9' />
+                  <column datatype='integer' name='views_day_14' ordinal='10' />
+                  <column datatype='integer' name='views_day_28' ordinal='11' />
+                  <column datatype='real' name='age_hours_day_7' ordinal='12' />
+                  <column datatype='integer' name='latest_views' ordinal='13' />
+                  <column datatype='integer' name='latest_days_since_publish' ordinal='14' />
+                  <column datatype='integer' name='rank_day_7_in_channel' ordinal='15' />
                 </columns>
               </relation>
             </properties>
@@ -833,7 +815,7 @@
       <column caption='Avg views day 7' datatype='real' default-format='n#,##0;-#,##0' name='[avg_views_day_7]' role='measure' type='quantitative' />
       <column caption='Channel' datatype='string' name='[brand]' role='dimension' type='nominal' />
       <column caption='Channel id' datatype='string' name='[channel_id]' role='dimension' type='nominal' />
-      <column caption='Format' datatype='string' name='[format]' role='dimension' type='nominal' />
+      <column caption='Video length' datatype='string' name='[format]' role='dimension' type='nominal' />
       <column caption='Median views' datatype='real' default-format='n#,##0;-#,##0' name='[median_views]' role='measure' type='quantitative' />
       <column caption='Videos (n)' datatype='integer' default-format='n#,##0;-#,##0' name='[n_videos]' role='measure' type='quantitative' />
       <column caption='N with day 7' datatype='integer' default-format='n#,##0;-#,##0' name='[n_with_day_7]' role='measure' type='quantitative' />
@@ -1095,7 +1077,7 @@
       <column caption='Channel id' datatype='string' name='[channel_id]' role='dimension' type='nominal' />
       <column caption='Feature' datatype='string' name='[feature]' role='dimension' type='nominal' />
       <column caption='Feature value' datatype='string' name='[feature_value]' role='dimension' type='nominal' />
-      <column caption='Format' datatype='string' name='[format]' role='dimension' type='nominal' />
+      <column caption='Video length' datatype='string' name='[format]' role='dimension' type='nominal' />
       <column caption='Median views' datatype='real' default-format='n#,##0;-#,##0' name='[median_views]' role='measure' type='quantitative' />
       <column caption='Videos (n)' datatype='integer' default-format='n#,##0;-#,##0' name='[n_videos]' role='measure' type='quantitative' />
       <column caption='N with day 7' datatype='integer' default-format='n#,##0;-#,##0' name='[n_with_day_7]' role='measure' type='quantitative' />
@@ -1112,10 +1094,10 @@
         <style-rule element='mark'>
           <encoding attr='color' field='[none:format:nk]' type='palette'>
             <map to='#2F6BFF'>
-              <bucket>&quot;Long-form&quot;</bucket>
+              <bucket>&quot;Over 3 min&quot;</bucket>
             </map>
             <map to='#FF5A36'>
-              <bucket>&quot;Short&quot;</bucket>
+              <bucket>&quot;Up to 3 min&quot;</bucket>
             </map>
           </encoding>
         </style-rule>
@@ -1351,7 +1333,7 @@
       <column caption='Avg views day 7' datatype='real' default-format='n#,##0;-#,##0' name='[avg_views_day_7]' role='measure' type='quantitative' />
       <column caption='Channel' datatype='string' name='[brand]' role='dimension' type='nominal' />
       <column caption='Channel id' datatype='string' name='[channel_id]' role='dimension' type='nominal' />
-      <column caption='Format' datatype='string' name='[format]' role='dimension' type='nominal' />
+      <column caption='Video length' datatype='string' name='[format]' role='dimension' type='nominal' />
       <column caption='Median views' datatype='real' default-format='n#,##0;-#,##0' name='[median_views]' role='measure' type='quantitative' />
       <column caption='Videos (n)' datatype='integer' default-format='n#,##0;-#,##0' name='[n_videos]' role='measure' type='quantitative' />
       <column caption='N with day 7' datatype='integer' default-format='n#,##0;-#,##0' name='[n_with_day_7]' role='measure' type='quantitative' />
@@ -1363,10 +1345,10 @@
         <style-rule element='mark'>
           <encoding attr='color' field='[none:format:nk]' type='palette'>
             <map to='#2F6BFF'>
-              <bucket>&quot;Long-form&quot;</bucket>
+              <bucket>&quot;Over 3 min&quot;</bucket>
             </map>
             <map to='#FF5A36'>
-              <bucket>&quot;Short&quot;</bucket>
+              <bucket>&quot;Up to 3 min&quot;</bucket>
             </map>
           </encoding>
         </style-rule>
@@ -2031,20 +2013,19 @@
             <column datatype='string' name='channel_id' ordinal='1' />
             <column datatype='string' name='brand' ordinal='2' />
             <column datatype='string' name='title' ordinal='3' />
-            <column datatype='string' name='content_type' ordinal='4' />
-            <column datatype='string' name='format' ordinal='5' />
-            <column datatype='date' name='published_date_utc' ordinal='6' />
-            <column datatype='date' name='as_of_date' ordinal='7' />
-            <column datatype='string' name='segment' ordinal='8' />
-            <column datatype='integer' name='days_since_publish' ordinal='9' />
-            <column datatype='integer' name='latest_views' ordinal='10' />
-            <column datatype='integer' name='views_gained_last_day' ordinal='11' />
-            <column datatype='integer' name='last_day_span_days' ordinal='12' />
-            <column datatype='integer' name='views_gained_7d' ordinal='13' />
-            <column datatype='integer' name='days_covered_7d' ordinal='14' />
-            <column datatype='real' name='avg_daily_views_7d' ordinal='15' />
-            <column datatype='integer' name='rank_last_day_in_channel' ordinal='16' />
-            <column datatype='integer' name='rank_7d_in_channel' ordinal='17' />
+            <column datatype='string' name='format' ordinal='4' />
+            <column datatype='date' name='published_date_utc' ordinal='5' />
+            <column datatype='date' name='as_of_date' ordinal='6' />
+            <column datatype='string' name='segment' ordinal='7' />
+            <column datatype='integer' name='days_since_publish' ordinal='8' />
+            <column datatype='integer' name='latest_views' ordinal='9' />
+            <column datatype='integer' name='views_gained_last_day' ordinal='10' />
+            <column datatype='integer' name='last_day_span_days' ordinal='11' />
+            <column datatype='integer' name='views_gained_7d' ordinal='12' />
+            <column datatype='integer' name='days_covered_7d' ordinal='13' />
+            <column datatype='real' name='avg_daily_views_7d' ordinal='14' />
+            <column datatype='integer' name='rank_last_day_in_channel' ordinal='15' />
+            <column datatype='integer' name='rank_7d_in_channel' ordinal='16' />
           </columns>
         </relation>
         <metadata-records>
@@ -2116,21 +2097,6 @@
             <parent-name>[mart_video_movers.csv]</parent-name>
             <remote-alias>title</remote-alias>
             <ordinal>3</ordinal>
-            <local-type>string</local-type>
-            <aggregation>Count</aggregation>
-            <scale>1</scale>
-            <width>1073741823</width>
-            <contains-null>true</contains-null>
-            <collation flag='0' name='LEN_RUS' />
-            <object-id>[Migrated Data]</object-id>
-          </metadata-record>
-          <metadata-record class='column'>
-            <remote-name>content_type</remote-name>
-            <remote-type>129</remote-type>
-            <local-name>[content_type]</local-name>
-            <parent-name>[mart_video_movers.csv]</parent-name>
-            <remote-alias>content_type</remote-alias>
-            <ordinal>4</ordinal>
             <local-type>string</local-type>
             <aggregation>Count</aggregation>
             <scale>1</scale>
@@ -2324,10 +2290,9 @@
       <column caption='Avg daily views (last 7 days)' datatype='real' default-format='n#,##0;-#,##0' name='[avg_daily_views_7d]' role='measure' type='quantitative' />
       <column caption='Channel' datatype='string' name='[brand]' role='dimension' type='nominal' />
       <column caption='Channel id' datatype='string' name='[channel_id]' role='dimension' type='nominal' />
-      <column caption='Content type' datatype='string' name='[content_type]' role='dimension' type='nominal' />
       <column caption='Days covered 7d' datatype='integer' default-format='n#,##0;-#,##0' name='[days_covered_7d]' role='measure' type='quantitative' />
       <column caption='Days since publish' datatype='integer' default-format='n#,##0;-#,##0' name='[days_since_publish]' role='measure' type='quantitative' />
-      <column caption='Format' datatype='string' name='[format]' role='dimension' type='nominal' />
+      <column caption='Video length' datatype='string' name='[format]' role='dimension' type='nominal' />
       <column caption='Last day span days' datatype='integer' default-format='n#,##0;-#,##0' name='[last_day_span_days]' role='measure' type='quantitative' />
       <column caption='Lifetime' datatype='integer' default-format='n#,##0;-#,##0' name='[latest_views]' role='measure' type='quantitative' />
       <column caption='Published' datatype='date' name='[published_date_utc]' role='dimension' type='ordinal' />
@@ -2379,20 +2344,19 @@
                   <column datatype='string' name='channel_id' ordinal='1' />
                   <column datatype='string' name='brand' ordinal='2' />
                   <column datatype='string' name='title' ordinal='3' />
-                  <column datatype='string' name='content_type' ordinal='4' />
-                  <column datatype='string' name='format' ordinal='5' />
-                  <column datatype='date' name='published_date_utc' ordinal='6' />
-                  <column datatype='date' name='as_of_date' ordinal='7' />
-                  <column datatype='string' name='segment' ordinal='8' />
-                  <column datatype='integer' name='days_since_publish' ordinal='9' />
-                  <column datatype='integer' name='latest_views' ordinal='10' />
-                  <column datatype='integer' name='views_gained_last_day' ordinal='11' />
-                  <column datatype='integer' name='last_day_span_days' ordinal='12' />
-                  <column datatype='integer' name='views_gained_7d' ordinal='13' />
-                  <column datatype='integer' name='days_covered_7d' ordinal='14' />
-                  <column datatype='real' name='avg_daily_views_7d' ordinal='15' />
-                  <column datatype='integer' name='rank_last_day_in_channel' ordinal='16' />
-                  <column datatype='integer' name='rank_7d_in_channel' ordinal='17' />
+                  <column datatype='string' name='format' ordinal='4' />
+                  <column datatype='date' name='published_date_utc' ordinal='5' />
+                  <column datatype='date' name='as_of_date' ordinal='6' />
+                  <column datatype='string' name='segment' ordinal='7' />
+                  <column datatype='integer' name='days_since_publish' ordinal='8' />
+                  <column datatype='integer' name='latest_views' ordinal='9' />
+                  <column datatype='integer' name='views_gained_last_day' ordinal='10' />
+                  <column datatype='integer' name='last_day_span_days' ordinal='11' />
+                  <column datatype='integer' name='views_gained_7d' ordinal='12' />
+                  <column datatype='integer' name='days_covered_7d' ordinal='13' />
+                  <column datatype='real' name='avg_daily_views_7d' ordinal='14' />
+                  <column datatype='integer' name='rank_last_day_in_channel' ordinal='15' />
+                  <column datatype='integer' name='rank_7d_in_channel' ordinal='16' />
                 </columns>
               </relation>
             </properties>
@@ -2982,12 +2946,12 @@
         <param name='target' value='4. What&apos;s moving now' />
       </command>
     </action>
-    <action caption='Filter by format (Shorts vs long-form)' name='[Action_5_filter_format]'>
+    <action caption='Filter by video length' name='[Action_5_filter_format]'>
       <activation auto-clear='true' type='on-select' />
-      <source dashboard='3. Format &amp; timing' type='sheet' worksheet='P3 · Shorts vs long-form' />
-      <link caption='Filter by format (Shorts vs long-form)' delimiter=',' escape='\' expression='tsl:3.%20Format%20%26%20timing?%5Bfederated.title%5D.%5Bformat%5D~s0=&lt;[format]~na&gt;' include-null='true' multi-select='true' url-escape='true' />
+      <source dashboard='3. Format &amp; timing' type='sheet' worksheet='P3 · Up to vs over 3 min' />
+      <link caption='Filter by video length' delimiter=',' escape='\' expression='tsl:3.%20Format%20%26%20timing?%5Bfederated.title%5D.%5Bformat%5D~s0=&lt;[format]~na&gt;' include-null='true' multi-select='true' url-escape='true' />
       <command command='tsc:tsl-filter'>
-        <param name='exclude' value='P3 · Shorts vs long-form,P3 · Publish day × hour (long-form),P3 · Publish day × hour (Shorts)' />
+        <param name='exclude' value='P3 · Up to vs over 3 min,P3 · Publish day × hour (over 3 min),P3 · Publish day × hour (up to 3 min)' />
         <param name='target' value='3. Format &amp; timing' />
       </command>
     </action>
@@ -3008,7 +2972,7 @@
       <datasource caption='Title features' name='federated.title' />
     </datasources>
     <datasource-dependencies datasource='federated.format'>
-      <column caption='Format' datatype='string' name='[format]' role='dimension' type='nominal' />
+      <column caption='Video length' datatype='string' name='[format]' role='dimension' type='nominal' />
     </datasource-dependencies>
     <datasource-dependencies datasource='federated.movers'>
       <column caption='Segment' datatype='string' name='[segment]' role='dimension' type='nominal' />
@@ -3021,7 +2985,7 @@
       <column caption='Segment' datatype='string' name='[segment]' role='dimension' type='nominal' />
     </datasource-dependencies>
     <datasource-dependencies datasource='federated.title'>
-      <column caption='Format' datatype='string' name='[format]' role='dimension' type='nominal' />
+      <column caption='Video length' datatype='string' name='[format]' role='dimension' type='nominal' />
     </datasource-dependencies>
     <edit-parameter-action caption='Click a channel to select it' name='[Action_7_set_channel]'>
       <activation auto-clear='true' type='on-select' />
@@ -3187,7 +3151,7 @@
           <formatted-text>
             <run fontcolor='#1B1B1F' fontname='Georgia' fontsize='14'>Views gained per day (whole channel)</run>
             <run>Æ&#10;</run>
-            <run fontcolor='#6E6A63' fontsize='10'>Needs 2+ snapshot days.</run>
+            <run fontcolor='#6E6A63' fontsize='10'>Each bar is one day.</run>
           </formatted-text>
         </title>
       </layout-options>
@@ -3540,11 +3504,9 @@
             <column caption='Is selected channel' datatype='boolean' name='[Calc_is_selected]' role='dimension' type='nominal'>
               <calculation class='tableau' formula='[brand] = [Parameters].[Parameter 1]' />
             </column>
-            <column-instance column='[content_type]' derivation='Attribute' name='[attr:content_type:nk]' pivot='key' type='nominal' />
             <column-instance column='[published_date_utc]' derivation='Attribute' name='[attr:published_date_utc:ok]' pivot='key' type='ordinal' />
             <column caption='Channel' datatype='string' name='[brand]' role='dimension' type='nominal' />
-            <column caption='Content type' datatype='string' name='[content_type]' role='dimension' type='nominal' />
-            <column caption='Format' datatype='string' name='[format]' role='dimension' type='nominal' />
+            <column caption='Video length' datatype='string' name='[format]' role='dimension' type='nominal' />
             <column caption='Lifetime' datatype='integer' default-format='n#,##0;-#,##0' name='[latest_views]' role='measure' type='quantitative' />
             <column-instance column='[Calc_is_selected]' derivation='None' name='[none:Calc_is_selected:nk]' pivot='key' type='nominal' />
             <column-instance column='[format]' derivation='None' name='[none:format:nk]' pivot='key' type='nominal' />
@@ -3599,7 +3561,6 @@
               <text column='[federated.release].[sum:latest_views:qk]' />
               <color column='[federated.release].[none:format:nk]' />
               <lod column='[federated.release].[none:video_id:nk]' />
-              <tooltip column='[federated.release].[attr:content_type:nk]' />
               <tooltip column='[federated.release].[attr:published_date_utc:ok]' />
               <tooltip column='[federated.release].[sum:views_day_1:qk]' />
               <tooltip column='[federated.release].[sum:views_day_7:qk]' />
@@ -3718,13 +3679,13 @@
       </table>
       <simple-id uuid='{AB58D728-2CA2-489E-AB4C-D8B858326265}' />
     </worksheet>
-    <worksheet name='P3 · Publish day × hour (Shorts)'>
+    <worksheet name='P3 · Publish day × hour (up to 3 min)'>
       <layout-options>
         <title>
           <formatted-text>
-            <run fontcolor='#1B1B1F' fontname='Georgia' fontsize='14'>Shorts: average views by publish day and hour (PT)</run>
+            <run fontcolor='#1B1B1F' fontname='Georgia' fontsize='14'>Up to 3 minutes: average views by publish day and hour (PT)</run>
             <run>Æ&#10;</run>
-            <run fontcolor='#6E6A63' fontsize='10'>Own color scale: Shorts and long-form views differ a lot.</run>
+            <run fontcolor='#6E6A63' fontsize='10'>Own color scale: the two length groups get very different views.</run>
           </formatted-text>
         </title>
       </layout-options>
@@ -3750,7 +3711,7 @@
               <calculation class='tableau' formula='[brand] = [Parameters].[Parameter 1]' />
             </column>
             <column caption='Channel' datatype='string' name='[brand]' role='dimension' type='nominal' />
-            <column caption='Format' datatype='string' name='[format]' role='dimension' type='nominal' />
+            <column caption='Video length' datatype='string' name='[format]' role='dimension' type='nominal' />
             <column-instance column='[publish_day_of_week_num_pt]' derivation='Min' name='[min:publish_day_of_week_num_pt:qk]' pivot='key' type='quantitative' />
             <column caption='Videos (n)' datatype='integer' default-format='n#,##0;-#,##0' name='[n_videos]' role='measure' type='quantitative' />
             <column-instance column='[Calc_is_selected]' derivation='None' name='[none:Calc_is_selected:nk]' pivot='key' type='nominal' />
@@ -3769,7 +3730,7 @@
             <groupfilter function='member' level='[none:Calc_is_selected:nk]' member='true' user:ui-domain='database' user:ui-enumeration='inclusive' user:ui-marker='enumerate' />
           </filter>
           <filter class='categorical' column='[federated.timing].[none:format:nk]'>
-            <groupfilter function='member' level='[none:format:nk]' member='&quot;Short&quot;' user:ui-domain='database' user:ui-enumeration='inclusive' user:ui-marker='enumerate' />
+            <groupfilter function='member' level='[none:format:nk]' member='&quot;Up to 3 min&quot;' user:ui-domain='database' user:ui-enumeration='inclusive' user:ui-marker='enumerate' />
           </filter>
           <computed-sort column='[federated.timing].[none:publish_day_of_week_pt:nk]' direction='ASC' using='[federated.timing].[min:publish_day_of_week_num_pt:qk]' />
           <filter class='categorical' column='[federated.timing].[usr:Calc_enough:nk]'>
@@ -3821,11 +3782,11 @@
       </table>
       <simple-id uuid='{C52FDF5C-2936-46C4-99BC-1283CFEBBE9B}' />
     </worksheet>
-    <worksheet name='P3 · Publish day × hour (long-form)'>
+    <worksheet name='P3 · Publish day × hour (over 3 min)'>
       <layout-options>
         <title>
           <formatted-text>
-            <run fontcolor='#1B1B1F' fontname='Georgia' fontsize='14'>Long-form: average views by publish day and hour (PT)</run>
+            <run fontcolor='#1B1B1F' fontname='Georgia' fontsize='14'>Over 3 minutes: average views by publish day and hour (PT)</run>
             <run>Æ&#10;</run>
             <run fontcolor='#6E6A63' fontsize='10'>Darker = more views. Cells with fewer than 3 videos are hidden.</run>
           </formatted-text>
@@ -3853,7 +3814,7 @@
               <calculation class='tableau' formula='[brand] = [Parameters].[Parameter 1]' />
             </column>
             <column caption='Channel' datatype='string' name='[brand]' role='dimension' type='nominal' />
-            <column caption='Format' datatype='string' name='[format]' role='dimension' type='nominal' />
+            <column caption='Video length' datatype='string' name='[format]' role='dimension' type='nominal' />
             <column-instance column='[publish_day_of_week_num_pt]' derivation='Min' name='[min:publish_day_of_week_num_pt:qk]' pivot='key' type='quantitative' />
             <column caption='Videos (n)' datatype='integer' default-format='n#,##0;-#,##0' name='[n_videos]' role='measure' type='quantitative' />
             <column-instance column='[Calc_is_selected]' derivation='None' name='[none:Calc_is_selected:nk]' pivot='key' type='nominal' />
@@ -3872,7 +3833,7 @@
             <groupfilter function='member' level='[none:Calc_is_selected:nk]' member='true' user:ui-domain='database' user:ui-enumeration='inclusive' user:ui-marker='enumerate' />
           </filter>
           <filter class='categorical' column='[federated.timing].[none:format:nk]'>
-            <groupfilter function='member' level='[none:format:nk]' member='&quot;Long-form&quot;' user:ui-domain='database' user:ui-enumeration='inclusive' user:ui-marker='enumerate' />
+            <groupfilter function='member' level='[none:format:nk]' member='&quot;Over 3 min&quot;' user:ui-domain='database' user:ui-enumeration='inclusive' user:ui-marker='enumerate' />
           </filter>
           <computed-sort column='[federated.timing].[none:publish_day_of_week_pt:nk]' direction='ASC' using='[federated.timing].[min:publish_day_of_week_num_pt:qk]' />
           <filter class='categorical' column='[federated.timing].[usr:Calc_enough:nk]'>
@@ -3924,11 +3885,11 @@
       </table>
       <simple-id uuid='{EE9BC4FF-6E0F-48FB-82DD-63C6845D72B3}' />
     </worksheet>
-    <worksheet name='P3 · Shorts vs long-form'>
+    <worksheet name='P3 · Up to vs over 3 min'>
       <layout-options>
         <title>
           <formatted-text>
-            <run fontcolor='#1B1B1F' fontname='Georgia' fontsize='14'>Average views: Shorts vs. long-form</run>
+            <run fontcolor='#1B1B1F' fontname='Georgia' fontsize='14'>Average views: up to vs. over 3 minutes</run>
             <run>Æ&#10;</run>
             <run fontcolor='#6E6A63' fontsize='10'>Videos published 7-365 days ago. Label = number of videos.</run>
           </formatted-text>
@@ -3956,7 +3917,7 @@
               <calculation class='tableau' formula='[brand] = [Parameters].[Parameter 1]' />
             </column>
             <column caption='Channel' datatype='string' name='[brand]' role='dimension' type='nominal' />
-            <column caption='Format' datatype='string' name='[format]' role='dimension' type='nominal' />
+            <column caption='Video length' datatype='string' name='[format]' role='dimension' type='nominal' />
             <column caption='Videos (n)' datatype='integer' default-format='n#,##0;-#,##0' name='[n_videos]' role='measure' type='quantitative' />
             <column caption='N with day 7' datatype='integer' default-format='n#,##0;-#,##0' name='[n_with_day_7]' role='measure' type='quantitative' />
             <column-instance column='[Calc_is_selected]' derivation='None' name='[none:Calc_is_selected:nk]' pivot='key' type='nominal' />
@@ -4041,7 +4002,7 @@
             <column caption='Channel' datatype='string' name='[brand]' role='dimension' type='nominal' />
             <column caption='Feature' datatype='string' name='[feature]' role='dimension' type='nominal' />
             <column caption='Feature value' datatype='string' name='[feature_value]' role='dimension' type='nominal' />
-            <column caption='Format' datatype='string' name='[format]' role='dimension' type='nominal' />
+            <column caption='Video length' datatype='string' name='[format]' role='dimension' type='nominal' />
             <column caption='Videos (n)' datatype='integer' default-format='n#,##0;-#,##0' name='[n_videos]' role='measure' type='quantitative' />
             <column-instance column='[Calc_is_selected]' derivation='None' name='[none:Calc_is_selected:nk]' pivot='key' type='nominal' />
             <column-instance column='[feature]' derivation='None' name='[none:feature:nk]' pivot='key' type='nominal' />
@@ -4321,7 +4282,7 @@
           <formatted-text>
             <run fontcolor='#1B1B1F' fontname='Georgia' fontsize='14'>Where the channel&apos;s daily views come from</run>
             <run>Æ&#10;</run>
-            <run fontcolor='#6E6A63' fontsize='10'>Absolute views, not shares. Needs 2+ snapshot days.</run>
+            <run fontcolor='#6E6A63' fontsize='10'>Absolute views, not shares. Each bar is one day.</run>
           </formatted-text>
         </title>
       </layout-options>
@@ -5151,7 +5112,7 @@
             </zone>
             <zone fixed-size='632' h='79000' id='62' is-fixed='true' param='horz' type-v2='layout-flow' w='99334' x='333' y='14500'>
               <zone fixed-size='480' h='79000' id='63' is-fixed='true' param='vert' type-v2='layout-flow' w='40000' x='333' y='14500'>
-                <zone fixed-size='237' h='30625' id='64' is-fixed='true' name='P3 · Shorts vs long-form' w='40000' x='333' y='14500'>
+                <zone fixed-size='237' h='30625' id='64' is-fixed='true' name='P3 · Up to vs over 3 min' w='40000' x='333' y='14500'>
                   <layout-cache minwidth='180' type-h='cell' type-w='scalable' />
                   <zone-style>
                     <format attr='border-color' value='#1B1B1F' />
@@ -5178,7 +5139,7 @@
                 </zone>
               </zone>
               <zone fixed-size='720' h='79000' id='68' is-fixed='true' param='vert' type-v2='layout-flow' w='59334' x='40333' y='14500'>
-                <zone fixed-size='316' h='40500' id='69' is-fixed='true' name='P3 · Publish day × hour (long-form)' w='59334' x='40333' y='14500'>
+                <zone fixed-size='316' h='40500' id='69' is-fixed='true' name='P3 · Publish day × hour (over 3 min)' w='59334' x='40333' y='14500'>
                   <layout-cache cell-count-w='9' non-cell-size-w='81' type-h='fixed' type-w='cell' />
                   <zone-style>
                     <format attr='border-color' value='#1B1B1F' />
@@ -5189,7 +5150,7 @@
                     <format attr='background-color' value='#ffffff' />
                   </zone-style>
                 </zone>
-                <zone h='38500' id='70' name='P3 · Publish day × hour (Shorts)' w='59334' x='40333' y='55000'>
+                <zone h='38500' id='70' name='P3 · Publish day × hour (up to 3 min)' w='59334' x='40333' y='55000'>
                   <layout-cache cell-count-h='7' cell-count-w='7' non-cell-size-h='77' non-cell-size-w='81' type-h='cell' type-w='cell' />
                   <zone-style>
                     <format attr='border-color' value='#1B1B1F' />
@@ -5674,13 +5635,13 @@
         <viewpoint name='Data as of'>
           <zoom type='entire-view' />
         </viewpoint>
-        <viewpoint name='P3 · Publish day × hour (Shorts)'>
+        <viewpoint name='P3 · Publish day × hour (up to 3 min)'>
           <zoom type='entire-view' />
         </viewpoint>
-        <viewpoint name='P3 · Publish day × hour (long-form)'>
+        <viewpoint name='P3 · Publish day × hour (over 3 min)'>
           <zoom type='entire-view' />
         </viewpoint>
-        <viewpoint name='P3 · Shorts vs long-form'>
+        <viewpoint name='P3 · Up to vs over 3 min'>
           <zoom type='entire-view' />
         </viewpoint>
         <viewpoint name='P3 · Title features'>
@@ -5911,7 +5872,7 @@
       </viewpoint>
       <simple-id uuid='{2DF8E8CB-F677-5981-A6C5-5C6E9012F6C4}' />
     </window>
-    <window class='worksheet' hidden='true' name='P3 · Publish day × hour (Shorts)'>
+    <window class='worksheet' hidden='true' name='P3 · Publish day × hour (up to 3 min)'>
       <cards>
         <edge name='left'>
           <strip size='160'>
@@ -5937,7 +5898,7 @@
       </viewpoint>
       <simple-id uuid='{94AE048D-794B-516A-8338-1E6DB2409ADC}' />
     </window>
-    <window class='worksheet' hidden='true' name='P3 · Publish day × hour (long-form)'>
+    <window class='worksheet' hidden='true' name='P3 · Publish day × hour (over 3 min)'>
       <cards>
         <edge name='left'>
           <strip size='160'>
@@ -5963,7 +5924,7 @@
       </viewpoint>
       <simple-id uuid='{0606BF9A-A060-5C4E-95ED-8DDBEF5092DF}' />
     </window>
-    <window class='worksheet' hidden='true' name='P3 · Shorts vs long-form'>
+    <window class='worksheet' hidden='true' name='P3 · Up to vs over 3 min'>
       <cards>
         <edge name='left'>
           <strip size='160'>

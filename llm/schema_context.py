@@ -4,7 +4,7 @@ The context has three parts:
   1. tables and columns (names and types from the warehouse's information_schema),
   2. the matching sections of docs/data_dictionary.md (definitions, grain, caveats),
   3. the allowed values of a few label columns (channel names from config/channels.yaml and
-     category labels this project defines, e.g. format = 'Short' / 'Long-form'), so filters
+     category labels this project defines, e.g. format = 'Up to 3 min' / 'Over 3 min'), so filters
      are spelled right.
 
 No row values from YouTube (titles, counts, dates) are included. tests/test_llm.py checks this.
@@ -27,7 +27,6 @@ DICTIONARY = ROOT / "docs" / "data_dictionary.md"
 LABEL_COLUMNS = [
     ("dim_channel", "brand"),
     ("dim_video", "format"),
-    ("dim_video", "content_type"),
     ("dim_video", "title_length_bucket"),
     ("dim_video", "publish_day_of_week_pt"),
     ("mart_video_movers", "segment"),

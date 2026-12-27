@@ -58,12 +58,12 @@ U = "{%s}" % USER_NS
 S1, S2, S3, S4, S5, S6, GRAY = "#2F6BFF", "#FF5A36", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#b4b4b4"
 SEGMENT_COLORS = {"New release (0-30 days)": S1, "All-time top 50": S2,
                   "Other recent (31-365 days)": S3, "Untracked older catalog": GRAY}
-FORMAT_COLORS = {"Long-form": S1, "Short": S2}
+FORMAT_COLORS = {"Over 3 min": S1, "Up to 3 min": S2}
 STATUS_COLORS = {"PASS": "#0aac23", "WARN": "#fbb315", "FAIL": "#dc3c3d"}
 SOURCE_COLORS = {"cloud": S1, "local": S2}
 
 # Sequential ramps (light -> dark) in each format's own hue, so color keeps meaning
-# long-form = blue, Shorts = orange on every page
+# over 3 minutes = blue, up to 3 minutes = orange on every page
 RAMP_BLUE = ["#E4EAFF", "#A9BBFF", "#2F6BFF", "#1F3FCC"]
 RAMP_ORANGE = ["#FFE3DB", "#FFA48F", "#FF5A36", "#B3260B"]
 
@@ -162,17 +162,17 @@ TITLES = {
     "Data as of": ("Data as of (UTC)", None),
     "P1 · Channel tiles": ("All channels", "Alphabetical, no totals or rankings. Selected channel in blue."),
     "P1 · Subscribers trend": ("Subscribers", "YouTube rounds public subscriber counts to 3 significant figures, so the line moves in steps."),
-    "P1 · Daily views gained": ("Views gained per day (whole channel)", "Needs 2+ snapshot days."),
+    "P1 · Daily views gained": ("Views gained per day (whole channel)", "Each bar is one day."),
     "P1 · Videos added": ("Videos added per day (net)", "Uploads minus removed or private videos."),
     "P2 · Day-7 views by video": ("Recent releases: views so far", "Within this channel. Right-click a bar: Watch on YouTube."),
     "P2 · Release table": ("Release checkpoints", "Views at day 1 · day 7 · today."),
-    "P3 · Shorts vs long-form": ("Average views: Shorts vs. long-form", "Videos published 7-365 days ago. Label = number of videos."),
-    "P3 · Publish day × hour (long-form)": ("Long-form: average views by publish day and hour (PT)", "Darker = more views. Cells with fewer than 3 videos are hidden."),
-    "P3 · Publish day × hour (Shorts)": ("Shorts: average views by publish day and hour (PT)", "Own color scale: Shorts and long-form views differ a lot."),
+    "P3 · Up to vs over 3 min": ("Average views: up to vs. over 3 minutes", "Videos published 7-365 days ago. Label = number of videos."),
+    "P3 · Publish day × hour (over 3 min)": ("Over 3 minutes: average views by publish day and hour (PT)", "Darker = more views. Cells with fewer than 3 videos are hidden."),
+    "P3 · Publish day × hour (up to 3 min)": ("Up to 3 minutes: average views by publish day and hour (PT)", "Own color scale: the two length groups get very different views."),
     "P3 · Title features": ("Average views by title feature", "Associations, not causes."),
     "P4 · KPI: views gained": ("Views gained since the last snapshot", None),
     "P4 · Top movers": ("Top 15 videos gaining views now", "Color = why the video is tracked. Right-click a bar: Watch on YouTube."),
-    "P4 · Where views come from": ("Where the channel's daily views come from", "Absolute views, not shares. Needs 2+ snapshot days."),
+    "P4 · Where views come from": ("Where the channel's daily views come from", "Absolute views, not shares. Each bar is one day."),
     "P5 · KPI tiles": ("Pipeline status", None),
     "P5 · Validation checks": ("Validation checks (latest build)", None),
     "P5 · Retention timeline": ("Stored snapshot days", "Each day is deleted 30 days after it was taken."),
@@ -462,7 +462,7 @@ def build_worksheets(root, schema):
       sort=(inst("title"), "DESC", inst("latest_views", "sum", "qk")),
       color=inst("format"),
       detail=[inst("video_id")],
-      tooltip=[inst("content_type", "attr", "nk"), inst("published_date_utc", "attr", "ok"),
+      tooltip=[inst("published_date_utc", "attr", "ok"),
                inst("views_day_1", "sum", "qk"), inst("views_day_7", "sum", "qk")])
     W("P2 · Release table", "release", mark="Text", filters=selected,
       rows=[inst("published_date_utc", "none", "ok"), inst("title")],
@@ -470,11 +470,11 @@ def build_worksheets(root, schema):
                       inst("latest_views", "sum", "qk")])
 
     # Page 3
-    W("P3 · Shorts vs long-form", "format", mark="Bar", filters=selected,
+    W("P3 · Up to vs over 3 min", "format", mark="Bar", filters=selected,
       rows=[inst("format")], cols=[inst("Calc_avg_views", "usr", "qk")],
       color=inst("format"), text=[inst("n_videos", "sum", "qk")],
       tooltip=[inst("Calc_avg_d7", "usr", "qk"), inst("n_with_day_7", "sum", "qk")])
-    for fmt, label, ramp in (("Long-form", "long-form", RAMP_BLUE), ("Short", "Shorts", RAMP_ORANGE)):
+    for fmt, label, ramp in (("Over 3 min", "over 3 min", RAMP_BLUE), ("Up to 3 min", "up to 3 min", RAMP_ORANGE)):
         W(f"P3 · Publish day × hour ({label})", "timing", mark="Square",
           filters=selected + [(inst("format"), f'"{fmt}"'), (inst("Calc_enough", "usr", "nk"), "true")],
           rows=[inst("publish_day_of_week_pt")], cols=[inst("publish_hour_pt", "none", "ok")],
@@ -534,8 +534,8 @@ PAGES = [
         (100, [(60, [("P2 · Day-7 views by video", 1)]), (40, [("P2 · Release table", 1)])])]),
     ("3. Format & timing", True, "Compares videos published 7-365 days ago. Associations, not causes. "
      "Day-x-hour cells with fewer than 3 videos are hidden.", [
-        (100, [(40, [("P3 · Shorts vs long-form", 3), ("P3 · Title features", 5)]),
-               (60, [("P3 · Publish day × hour (long-form)", 1), ("P3 · Publish day × hour (Shorts)", 1)])])]),
+        (100, [(40, [("P3 · Up to vs over 3 min", 3), ("P3 · Title features", 5)]),
+               (60, [("P3 · Publish day × hour (over 3 min)", 1), ("P3 · Publish day × hour (up to 3 min)", 1)])])]),
     ("4. What's moving now", True, "'Untracked older catalog' = channel views gained minus the videos this "
      "project tracks. Channel and video totals update at slightly different times: read it across several days.", [
         (19, [(100, [("P4 · KPI: views gained", 1)])]),
@@ -763,8 +763,8 @@ URL_ACTIONS = [("2. Release performance", "P2 · Day-7 views by video"), ("4. Wh
 FILTER_ACTIONS = [
     ("4. What's moving now", "P4 · Top movers", "split", "segment", ["P4 · KPI: views gained"]),
     ("4. What's moving now", "P4 · Where views come from", "movers", "segment", ["P4 · KPI: views gained"]),
-    ("3. Format & timing", "P3 · Shorts vs long-form", "title", "format",
-     ["P3 · Publish day × hour (long-form)", "P3 · Publish day × hour (Shorts)"]),
+    ("3. Format & timing", "P3 · Up to vs over 3 min", "title", "format",
+     ["P3 · Publish day × hour (over 3 min)", "P3 · Publish day × hour (up to 3 min)"]),
 ]
 # Cross-highlighting: clicking a mark highlights matching marks (by field caption) elsewhere.
 HIGHLIGHT_ACTIONS = [("2. Release performance", "P2 · Day-7 views by video", "Title")]

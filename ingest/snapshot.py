@@ -139,7 +139,7 @@ def fetch_video_stats(client, video_ids, snapshot_date, run_ts):
                 "channel_id": sn.get("channelId"),
                 "title": sn.get("title"),
                 # Only a flag, not the full description: descriptions were ~70% of the
-                # file size, and the warehouse only needs them for the Shorts heuristic.
+                # file size, and the warehouse only keeps this one flag (not used to label videos).
                 "has_shorts_hashtag": "#shorts" in f"{sn.get('title', '')} {sn.get('description', '')}".lower(),
                 "published_at": sn.get("publishedAt"),
                 "duration_iso": cd.get("duration"),     # e.g. PT2M31S, parsed in staging

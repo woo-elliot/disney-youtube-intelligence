@@ -13,7 +13,7 @@
 1. **One question per page.** The page title is the question's subject; each chart answers part of it.
 2. **Most important at the top left.** People read in an F-pattern: KPIs first, then trend, then detail.
 3. **Show the number, then the context.** Every number says what it counts and over what period ("Views gained, last day"), never just "Views".
-4. **Honest by default.** Caveats (rounded subscribers, heuristic Shorts, small samples) sit next to the chart they affect, not in a separate notes page.
+4. **Honest by default.** Caveats (rounded subscribers, small samples) sit next to the chart they affect, not in a separate notes page.
 5. **Consistency beats novelty.** The same metric uses the same name, format and color everywhere.
 
 ## 2. Layout
@@ -46,12 +46,12 @@ Assign slots **in this order**, and give each entity a fixed slot so it keeps it
 
 | Slot | Hex | Assigned to |
 |---|---|---|
-| 1 | `#257de0` blue | Long-form · New release (0-30 days) · Trailer · cloud run · the selected channel/video |
-| 2 | `#f47230` orange | Short · All-time top 50 · Teaser · local run |
-| 3 | `#00b894` aqua | Other recent (31-365 days) · Clip |
-| 4 | `#f2a600` yellow | Featurette |
-| 5 | `#ee7fac` magenta | Behind the Scenes |
-| 6 | `#008a17` green | Short (as a content type) |
+| 1 | `#257de0` blue | Over 3 min · New release (0-30 days) · cloud run · the selected channel/video |
+| 2 | `#f47230` orange | Up to 3 min · All-time top 50 · local run |
+| 3 | `#00b894` aqua | Other recent (31-365 days) |
+| 4 | `#f2a600` yellow | (spare) |
+| 5 | `#ee7fac` magenta | (spare) |
+| 6 | `#008a17` green | (spare) |
 | 7 | `#6a4ce2` violet | (spare) |
 | 8 | `#ec4647` red | (spare) |
 | Neutral | `#b4b4b4` gray | "Other", "Untracked older catalog", non-selected items |
@@ -148,7 +148,7 @@ Sentence case everywhere ("Daily views gained", not "Daily Views Gained"). No al
 - **All filters live in the header, in this order:** Channel · time window (if any) · page-specific filters. Never inside the chart area.
 - **Channel** is a single-select parameter with no "All" option (section 11). It defaults to **Disney** and is shown on every page except Data health.
 - Dropdowns for long lists; single-value lists (radio buttons) for 2-3 options (e.g. Moving window).
-- Filter labels say what they filter: "Content type", not "content_type".
+- Filter labels say what they filter: "Video length", not "format".
 - **Tooltips** on every mark: title line (item name) → metric values with full numbers → context (n, date, caveats). Turn off "Include command buttons".
 - **Actions:** highlight (not filter) across charts on the same page, so context isn't lost; "Watch on YouTube" link as a menu action on any video mark.
 - Every page with a chart of individual videos also has a table view (a sheet or a "Show table" toggle).

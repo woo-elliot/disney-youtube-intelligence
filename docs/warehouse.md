@@ -49,7 +49,7 @@ con.sql("SELECT * FROM mart_video_first_n_days WHERE brand = 'Marvel Entertainme
 |---|---|---|
 | **Raw** (`data/raw/`) | Exactly what the API returned, one folder per UTC day | Parquet: typed, compressed (~0.7 MB/day). A same-day re-run overwrites its folder, so runs are idempotent. Purged after 30 days (API policy). |
 | **Staging** (`01_staging.sql`) | Types and parsing only: ISO 8601 durations → seconds, timestamps → UTC | No dedup or business rules, so data problems surface in validation instead of being hidden. |
-| **Dimensions** (`02_dims.sql`) | Descriptive attributes, one row per entity | Taken from the latest snapshot (titles can change). Classification rules (Shorts, content type, title features) live here, so they're defined once. |
+| **Dimensions** (`02_dims.sql`) | Descriptive attributes, one row per entity | Taken from the latest snapshot (titles can change). Grouping rules (length group, title features) live here, so they're defined once. |
 | **Facts** (`03_facts.sql`) | Daily measurements | The API only gives lifetime totals, so daily activity = `LAG()` difference between consecutive snapshots. Gaps are labeled, not hidden. |
 | **Marts** (`04_marts.sql`) | Small tables shaped for each dashboard page | Pre-aggregated, so Tableau reads hundreds of rows instead of scanning the fact table. Each metric is defined once in SQL. |
 | **Exports** (`export.py`) | CSVs of the marts, `dim_channel`, `dim_date` and the `meta_*` tables | Facts and `dim_video` aren't exported: the marts carry what the dashboard needs, and less API data leaves the warehouse. Old CSVs are deleted before each export. |
@@ -76,7 +76,7 @@ Run after every build (13 checks). FAIL stops the build (exit code 1); WARN is p
 | 8 | No missing snapshot days | WARN | Gaps make *_gained cover several days (labeled via days_since_prev_snapshot) |
 | 9 | Row count change ≤ 20% day over day | WARN | Sudden jumps usually mean a broken run |
 | 10 | No data 30+ days old (a day dated D must be gone on D + 30) | FAIL | YouTube API policy III.E.4 |
-| 11 | Shorts heuristic uses player shape for ≥ 99% of videos | WARN | Monitors fallback to the weaker rule |
+| 11 | Video length is known for ≥ 99% of published videos | WARN | Length groups depend on it |
 | 12 | Every mart has channel_id | FAIL | API policy: no cross-channel totals |
 | 13 | "Untracked older catalog" views not negative | WARN | Channel and video totals update at different times; tells the reader to look across days |
 
@@ -85,6 +85,6 @@ Run after every build (13 checks). FAIL stops the build (exit code 1); WARN is p
 - **No early-day data for older videos.** Videos published before tracking started (2026-11-25) only have later day-N values. Early-day analysis improves as new releases come in.
 - **30-day window.** The 30-day storage limit caps the time series at 30 days, so day-28 views are rare. This is a policy constraint, not a bug.
 - **Rounded subscriber counts.** YouTube rounds to 3 significant figures, so `subscribers_gained` moves in steps.
-- **Shorts are a heuristic.** See the data dictionary.
+- **Videos are grouped by length, not type.** The API has no Shorts flag, and guessing a type is against YouTube's policy guide. See the data dictionary.
 - **Public stats only.** There's no watch time, traffic source, audience or revenue data (owner-only, via the YouTube Analytics API). See `docs/youtube_schema_notes.md` (Phase 6).
 - **Lifetime views depend on age.** The format, title and timing marts restrict to videos 7–365 days old and offer `avg_views_day_7` as the age-controlled comparison.

@@ -110,42 +110,17 @@ One row per video ever seen. Attributes come from the video's latest snapshot.
 | publish_day_of_week_pt / _num_pt | VARCHAR / BIGINT | Weekday name; number with 1 = Monday | Derived (PT) |
 | publish_hour_pt | BIGINT | Hour 0–23, Pacific | Derived |
 | duration_sec | INTEGER | Length in seconds | Derived |
-| is_vertical | BOOLEAN | Embed width < height | Derived from API player size |
-| shape_known | BOOLEAN | Player size was available | Derived |
-| is_short_heuristic | BOOLEAN | Best guess that the video is a YouTube Short | **Heuristic**, see below |
-| format | VARCHAR | `Short` or `Long-form` (from is_short_heuristic) | Derived |
-| content_type | VARCHAR | Trailer / Teaser / Clip / Featurette / Behind the Scenes / Short / Other | **Rule-based**, see below |
+| format | VARCHAR | Length group: `Up to 3 min` (180 s or less), `Over 3 min`, or `No length` (upcoming or live) | From duration_sec |
 | title_length / title_length_bucket | BIGINT / VARCHAR | Characters; `<30`, `30-49`, `50-69`, `70+` | Derived |
 | title_has_trailer / _official / _teaser | BOOLEAN | Whole word in title (case-insensitive) | Derived |
 | title_has_number | BOOLEAN | Title contains a digit | Derived |
 | title_all_caps_words | BIGINT | Count of words with 2+ capital letters only (e.g. "LEGO") | Derived |
-| has_shorts_hashtag, tags, category_id, definition, caption, default_audio_language, live_broadcast_content | | As in stg_videos | API |
+| tags, category_id, definition, caption, default_audio_language, live_broadcast_content | | As in stg_videos | API |
 | is_pinned_top_latest / in_lookback_latest | BOOLEAN | Tracking flags on the latest snapshot | Derived |
 | first_snapshot_date / last_snapshot_date | DATE | First and last day observed | Derived |
 | published_during_tracking | BOOLEAN | Published on or after (tracking start − 1 day), so its early days were observed | Derived |
 
-**Shorts heuristic (`is_short_heuristic`).** The API has no official Shorts flag. Rules apply in order:
-1. Upcoming or live, or duration 0 → not a Short.
-2. Longer than 180 s → not a Short (YouTube's maximum Short length is 3 minutes).
-3. Player shape known → Short if **vertical** or `#shorts` is in the title or description.
-4. Shape unknown → Short if `#shorts`, or duration ≤ 60 s.
-
-*Why not the brief's "≤ 180 s" rule:* on 2026-11-25 it flagged 80% of videos as Shorts, including 557 of 570 trailers (trailers are usually 1–3 minutes and widescreen). In a sample test, the vertical-player signal agreed with every `#shorts` video and with widescreen trailers.
-*Limitation:* a vertical video posted as a regular upload counts as a Short, and a 16:9 Short counts as long-form.
-
-**Content type (`content_type`).** Based on the title; the first matching rule wins:
-
-| Order | Type | Title contains (case-insensitive) |
-|---|---|---|
-| 1 | Behind the Scenes | "behind the scenes", "behind-the-scenes", "BTS", "making of" |
-| 2 | Featurette | "featurette", "special look", "first look" |
-| 3 | Teaser | "teaser" (so "Teaser Trailer" → Teaser) |
-| 4 | Trailer | "trailer" |
-| 5 | Clip | "clip", "sneak peek", "scene" |
-| 6 | Short | no match above, and is_short_heuristic |
-| 7 | Other | everything else |
-
-*Limitation:* rules depend on studio title conventions. "Other" is large (about a third of videos) and includes compilations, music, interviews and promos.
+**Length group, not video type.** `format` comes only from the duration the API returns. Until 2026-12-27 this project guessed whether a video was a Short, trailer, teaser or clip. YouTube's [policy guide](https://developers.google.com/youtube/terms/developer-policies-guide) says not to infer the content category or type of a video, so those labels were removed. A video of 3 minutes or less is not necessarily a Short.
 
 ### `dim_date`
 One row per day from the oldest publish date to the latest snapshot. Columns: `date_key` (DATE, primary key), `year`, `quarter`, `month`, `month_name`, `iso_week`, `day_of_week`, `day_of_week_num` (1 = Monday), `is_weekend`, `has_snapshot` (a snapshot exists for that day).
@@ -207,7 +182,7 @@ Grain: video_id (only videos with at least one observed day-N value). Powers the
 
 | Column | Type | Definition |
 |---|---|---|
-| video_id, channel_id, brand, title, content_type, format, published_at_utc, published_date_utc | | From dim_video and dim_channel |
+| video_id, channel_id, brand, title, format, published_at_utc, published_date_utc | | From dim_video and dim_channel |
 | views_day_1 / 3 / 7 / 14 / 28 | BIGINT | Views at the **first snapshot taken at least N×24 h after publish**, if one was taken within N×24 + 30 h; otherwise NULL |
 | age_hours_day_7 | DOUBLE | Exact age when the day-7 value was taken (168–198 h) |
 | latest_views / latest_days_since_publish | BIGINT | Most recent observation |
@@ -223,7 +198,7 @@ Columns: `channel_id`, `brand`, `format`, `n_videos`, `sum_views`, `avg_views`, 
 Grain: (channel_id, format, feature, feature_value). Long layout: one row per feature value.
 `feature` is one of: `Title length` (values `<30`, `30-49`, `50-69`, `70+`), `Has "Trailer"`, `Has "Official"`, `Has "Teaser"`, `Has a number`, `Has an ALL-CAPS word` (values `Yes` or `No`).
 Columns: `channel_id`, `brand`, `format`, `feature`, `feature_value`, `n_videos`, `sum_views`, `avg_views`, `median_views`, `n_with_day_7`, `sum_views_day_7`, `avg_views_day_7`.
-*Caveat:* these are associations, not causes. For example, "Trailer" titles may do well because trailers accompany big releases.
+*Caveat:* these are associations, not causes. For example, titles with the word "Trailer" may do well because they accompany big releases.
 
 ### `mart_publish_timing`
 Grain: (channel_id, format, publish_day_of_week_pt, publish_hour_pt).
@@ -235,7 +210,7 @@ Grain: video_id, for every video in the latest snapshot. Powers the What's movin
 
 | Column | Type | Definition |
 |---|---|---|
-| video_id, channel_id, brand, title, content_type, format, published_date_utc | | From dim_video and dim_channel |
+| video_id, channel_id, brand, title, format, published_date_utc | | From dim_video and dim_channel |
 | as_of_date | DATE | The latest snapshot date (the day these numbers describe) |
 | segment | VARCHAR | As in fact_video_daily, on the latest day |
 | days_since_publish, latest_views | BIGINT | On the latest day |

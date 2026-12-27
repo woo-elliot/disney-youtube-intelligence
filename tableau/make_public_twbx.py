@@ -56,6 +56,10 @@ def build_extract(hyper, path, csv_path, columns):
 def main():
     tree = ET.parse(TWB)
     root = tree.getroot()
+    # Tableau saves preview pictures of the pages inside the workbook. They show YouTube
+    # numbers from the day of the save, so they would outlive the 30-day limit. Drop them.
+    for thumbs in root.findall("thumbnails"):
+        root.remove(thumbs)
     work = Path(tempfile.mkdtemp())
     (work / "Data" / "Extracts").mkdir(parents=True)
 

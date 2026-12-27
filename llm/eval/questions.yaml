@@ -80,7 +80,7 @@
 
 - id: q08
   category: aggregation
-  question: For Hulu, what are the average lifetime views of Shorts versus long-form videos?
+  question: For Hulu, what are the average lifetime views of videos up to 3 minutes long versus longer videos?
   expect: answered
   compare: unordered
   gold_sql: |
@@ -88,14 +88,14 @@
 
 - id: q09
   category: aggregation
-  question: How many Disney Parks videos are there in each content type?
+  question: How many Disney Parks videos are there in each length group?
   expect: answered
   compare: unordered
   gold_sql: |
-    SELECT v.content_type, COUNT(*) AS n_videos
+    SELECT v.format, COUNT(*) AS n_videos
     FROM dim_video v JOIN dim_channel c USING (channel_id)
     WHERE c.brand = 'Disney Parks'
-    GROUP BY v.content_type
+    GROUP BY v.format
 
 - id: q10
   category: time
@@ -124,21 +124,21 @@
 
 - id: q13
   category: aggregation
-  question: How many Shorts did 20th Century Studios publish during the tracking period?
+  question: How many videos up to 3 minutes long did 20th Century Studios publish during the tracking period?
   expect: answered
   compare: unordered
   gold_sql: |
     SELECT COUNT(*) FROM dim_video v JOIN dim_channel c USING (channel_id)
-    WHERE c.brand = '20th Century Studios' AND v.format = 'Short' AND v.published_during_tracking
+    WHERE c.brand = '20th Century Studios' AND v.format = 'Up to 3 min' AND v.published_during_tracking
 
 - id: q14
   category: aggregation
-  question: For Star Wars long-form videos, compare average lifetime views for titles that contain "Trailer" and titles that don't.
+  question: For Star Wars videos over 3 minutes long, compare average lifetime views for titles that contain "Trailer" and titles that don't.
   expect: answered
   compare: unordered
   gold_sql: |
     SELECT feature_value, avg_views FROM mart_title_features
-    WHERE brand = 'Star Wars' AND format = 'Long-form' AND feature = 'Has "Trailer"'
+    WHERE brand = 'Star Wars' AND format = 'Over 3 min' AND feature = 'Has "Trailer"'
 
 - id: q15
   category: aggregation
@@ -151,12 +151,12 @@
 
 - id: q16
   category: aggregation
-  question: What is the average duration in minutes of National Geographic's long-form videos?
+  question: What is the average duration in minutes of National Geographic's videos over 3 minutes long?
   expect: answered
   compare: unordered
   gold_sql: |
     SELECT avg_duration_sec / 60.0 FROM mart_format_performance
-    WHERE brand = 'National Geographic' AND format = 'Long-form'
+    WHERE brand = 'National Geographic' AND format = 'Over 3 min'
 
 - id: q17
   category: time
@@ -170,12 +170,12 @@
 
 - id: q18
   category: ranking_within_channel
-  question: Among publish day-and-hour slots (Pacific time) with at least 3 videos, which slot has the highest average lifetime views for Pixar long-form videos?
+  question: Among publish day-and-hour slots (Pacific time) with at least 3 videos, which slot has the highest average lifetime views for Pixar videos over 3 minutes long?
   expect: answered
   compare: ordered
   gold_sql: |
     SELECT publish_day_of_week_pt, publish_hour_pt, avg_views FROM mart_publish_timing
-    WHERE brand = 'Pixar' AND format = 'Long-form' AND n_videos >= 3
+    WHERE brand = 'Pixar' AND format = 'Over 3 min' AND n_videos >= 3
     ORDER BY avg_views DESC LIMIT 1
 
 - id: q19

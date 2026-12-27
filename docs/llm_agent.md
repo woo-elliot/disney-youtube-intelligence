@@ -67,6 +67,8 @@ Results:
 |---|---|---|---|---|---|
 | 2026-11-28 | `ask_v1` | medium | **30/30** (answered 20/20, declined 10/10) | $0.39 | 1.05 SQL attempts per question, 0 failed queries, prompt read from cache on every call |
 
+Since 2026-12-27, six questions ask about video length instead of video type (see the data dictionary). The updated set hasn't been graded yet.
+
 Observations from reading the SQL:
 - Self-correction from shape alone: for "How many Shorts did 20th Century Studios publish during tracking?" the first query returned zero rows, and Claude rewrote it to return the count (0) as a single row.
 - Answers add context unprompted: counts of videos with visible likes next to a likes total, the median next to an average, a note that newer videos have had less time to gain views.

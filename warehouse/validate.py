@@ -96,11 +96,11 @@ def checks(con, today):
     yield (f"No data {RETENTION_DAYS}+ days old (API policy)", "FAIL" if too_old else "PASS",
            f"oldest snapshot {oldest} ({(today - oldest).days} days old)")
 
-    # 10. Shorts heuristic coverage: how many videos fell back to the weaker rule
-    #     because their snapshot had no player shape (pre-2026-11-25 format).
-    n, total = con.execute("SELECT SUM((NOT shape_known)::INT), COUNT(*) FROM dim_video").fetchone()
-    yield ("Shorts heuristic uses player shape", "PASS" if n <= total * 0.01 else "WARN",
-           f"{n} of {total} videos used the fallback rule")
+    # 10. Length groups need a duration. Only upcoming or live videos should lack one.
+    n, total = con.execute("""SELECT COALESCE(SUM((duration_sec = 0 AND live_broadcast_content NOT IN ('upcoming', 'live'))::INT), 0),
+                                     COUNT(*) FROM dim_video""").fetchone()
+    yield ("Video length is known", "PASS" if n <= total * 0.01 else "WARN",
+           f"{n} of {total} published videos have no length")
 
     # 11. Marts respect the policy grain: no mart may lack channel_id (cross-channel totals).
     bad = con.execute("""

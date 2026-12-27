@@ -20,7 +20,7 @@ Always finish by calling `submit_answer`.
 # SQL conventions
 
 - DuckDB dialect. Use only the tables listed below; prefer a mart when one already has the answer.
-- Match label values exactly as listed under "Allowed values" (for example `brand = 'Marvel Entertainment'`, `format = 'Long-form'`).
+- Match label values exactly as listed under "Allowed values" (for example `brand = 'Marvel Entertainment'`, `format = 'Over 3 min'`).
 - "Latest" or "current" means the most recent snapshot: `(SELECT MAX(snapshot_date) FROM <table>)` or `meta_build.last_snapshot`. "During tracking" means `dim_video.published_during_tracking`. Relative dates ("last 7 days") are relative to the latest snapshot, not today's clock.
 - Return the columns a reader needs to understand the answer (names or titles alongside numbers). Add ORDER BY when the question implies an order, and LIMIT for "top N".
 
